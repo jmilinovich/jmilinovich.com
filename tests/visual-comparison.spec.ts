@@ -35,6 +35,8 @@ const allPages = [
   { name: 'writing', path: '/writing' },
   { name: 'talks', path: '/talks' },
   { name: 'projects', path: '/projects' },
+  { name: 'art', path: '/art' },
+  { name: 'art-piece', path: '/art/maelstrom' },
 ];
 
 test.describe('Screenshots', () => {
@@ -72,7 +74,7 @@ test.describe('Self-consistency across pages', () => {
   test('page headings (h1) have consistent styling across section pages', async ({ page }) => {
     const headingStyles: Record<string, Record<string, string>> = {};
 
-    for (const p of ['home', 'writing', 'talks', 'projects']) {
+    for (const p of ['home', 'writing', 'talks', 'projects', 'art']) {
       await page.goto(`${BASE}/${p}`, { waitUntil: 'networkidle' });
       const h1 = page.locator('main h1').first();
       headingStyles[p] = await getStyles(h1, styleProps);
@@ -278,7 +280,7 @@ test.describe('List structure consistency', () => {
   });
 
   test('no broken images on key pages', async ({ page }) => {
-    for (const p of ['/writing/the-agentic-web', '/writing/the-great-acceleration', '/']) {
+    for (const p of ['/writing/the-agentic-web', '/writing/the-great-acceleration', '/', '/art']) {
       await page.goto(`${BASE}${p}`, { waitUntil: 'networkidle' });
       const images = await page.locator('img').all();
       for (const img of images) {
@@ -287,5 +289,26 @@ test.describe('List structure consistency', () => {
         expect(naturalWidth, `image ${src} on ${p} should load`).toBeGreaterThan(0);
       }
     }
+  });
+
+  // The art page's generator contract (DESIGN.md §The art section): a piece opens on its own
+  // drawing, Generate draws a new one, toggles hide parts of whichever drawing is showing, and a
+  // ?seed= link brings the same one back. 18,348 cells is what bantam's build.py makes of 64174.
+  test('art piece: toggles, Generate and ?seed= replay', async ({ page }) => {
+    await page.goto(`${BASE}/art/maelstrom`, { waitUntil: 'networkidle' });
+    await expect(page.locator('.caption')).toContainText('seed 64174');
+    await expect(page.locator('#solution')).toBeVisible();
+
+    await page.click('[data-toggle="solution"]');
+    await expect(page.locator('#solution')).toBeHidden();
+    await expect(page.locator('[data-toggle="solution"]')).toHaveText('Show solution');
+
+    await page.click('[data-generate]');
+    await expect(page.locator('.caption')).toContainText('drawn in');
+    await expect(page).toHaveURL(/[?&]seed=\d+/);
+    await expect(page.locator('#solution'), 'a new maze keeps the reader\'s toggle').toBeHidden();
+
+    await page.goto(`${BASE}/art/maelstrom?seed=64174`, { waitUntil: 'networkidle' });
+    await expect(page.locator('.caption')).toContainText('seed 64174 · 35 whorls · 18,348 cells');
   });
 });

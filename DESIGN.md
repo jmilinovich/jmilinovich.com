@@ -426,6 +426,70 @@ and removed), with the fingerprint's mono caption beneath, and the caption carri
 the seed line does: `404 ·` and the address that was asked for. Without JS or WebGL the
 flat wordmark shows in the same frame.
 
+## The art section
+
+Added 2026-12-21 (via /grill-me). `/art` holds John's own work: pen-plotter pieces from the
+bantam studio first, photography later. The first piece is *Maelstrom* (bantam 008), a maze
+generator whose page draws new mazes in the browser.
+
+**The art is exempt from this file; the page around it is not** (owner call 2026-12-21). A
+piece keeps its own inks and paper in both themes: Maelstrom's walls stay black and its solution
+stays red, on a white sheet even in dark mode, the way a print looks on a dark wall. The token
+table, the one-accent rule, `glyph` theming and the 575px column stop at the edge of the work.
+Everything around it (title, byline, caption, controls, text) follows §Typography, §Colour and
+§Anti-patterns like any other page. The sheet's `#fff` is the only raw colour on these pages,
+and it belongs to the piece. No Process marks here either: the work is the drawing, and a
+pressmark or substrate beside it would be two drawings competing.
+
+**One folder per piece, and what's in the folder decides what the page does**
+(`src/content/art/<slug>/`, one template at `src/pages/art/[...slug].astro`):
+
+- `index.md`: title, date, catalogue number, medium, cover and alt, caption, toggles. The body
+  is the text.
+- `art.svg`: a drawing, inlined as the work so toggles can reach its layers by id.
+- `generator.js`: `generate(seed) → { seed, svg, caption }`. Having one earns the piece a
+  Generate button and `?seed=` replay. It loads lazily, one chunk per piece, on the first press
+  or `?seed=` link.
+- Neither: the cover is the work (photography).
+
+Photos go inline in the text as markdown images, which Astro resizes. **The repo is public:**
+strip EXIF (GPS above all) before committing a photo, and never put one in `public/`.
+
+**The page opens on the piece itself** — for Maelstrom, the sheet that was actually plotted —
+and Generate makes new ones. The owner's call was a generic Generate button over a new piece on
+every visit, because the pattern has to serve pieces other than this one. Toggles (`Hide
+solution`) start on, as plotted, and a reader's choice carries over to generated pieces. The
+caption and controls sit in a bar *above* the sheet, because below it they fell under the fold
+on a laptop and nobody would know the page generates. A generated piece's caption is its
+provenance, the way the substrate's seed line is: `seed N · facts · drawn in N ms`.
+
+**Width.** The work runs up to 1000px, centred on the column; the words stay at 575px. Phones
+keep the column and pinch to zoom, which works because the drawing is vector.
+
+**Generators are pinned copies.** `maelstrom.js` is bantam's at `c66b6c0`, byte for byte.
+Bantam is private, so Netlify can't fetch it the way it fetches `logo-animations`, and the CDN
+ban rules out everything else. Pinning is also what keeps a shared `?seed=` link drawing the
+same maze after bantam moves on, so update it by copying, deliberately, and never edit it here.
+The minified chunk was checked against bantam's Node output for seed 64174, path for path. The
+plotted sheet's own seed predates the browser port and draws a different maze in today's
+generator, so the cover is the committed `art.svg`, not a regeneration, and its caption makes
+no replay promise.
+
+**The `/art` index is a picture per piece**, newest first: the cover at column width, then a
+serif title and a mono provenance line. No grid, no cards. `node scripts/art-cover.mjs <slug>`
+renders a piece's `art.svg` to the committed `cover.png`; a photo of the real sheet can replace
+it.
+
+**The share card is the art** (owner call): `og:image` is the cover cropped to 1200×630 by
+`astro:assets`, with no og:video, because the living-logo loop belongs to the site's own cards.
+`check-og` passes it because a card outside `/og/` carries no video.
+
+**Why this isn't the craft-demo playground §Voice rules out:** the generator *is* the work rather
+than a demo of interaction craft. It runs only when asked, draws once and stops, and loops
+nothing.
+
+Gate: the `art piece: toggles, Generate and ?seed= replay` Playwright test.
+
 ## Component vocabulary
 
 `logo` (the living mili wordmark, `Logo.astro`) · `row` (glyph + serif title + mono date)
@@ -436,7 +500,9 @@ essay foot: eyebrow + three `row`s + the mono `All writing →` line, `KeepReadi
 · `footer strip` · `project row` (name + right-aligned date, description, then one mono
 provenance line carrying the role and any second destination — `/projects` only, see §The
 projects page). · `ascii logo` (the wordmark in characters, unframed, with a mono caption —
-`/404` only, see §The 404 page).
+`/404` only, see §The 404 page). · `work` (an art piece's sheet with the mono caption bar and
+text-button controls above it; the sheet's contents are exempt from this file — `/art` only, see
+§The art section).
 That's the whole kit; new surfaces compose these before inventing.
 
 ## Anti-patterns (the audit checks these)

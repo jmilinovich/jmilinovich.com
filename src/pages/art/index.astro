@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { fmtDate } from '../../lib/process';
+
+// A picture per piece, newest first (DESIGN.md §The art section). No grid and no cards:
+// each cover runs the width of the column with its title and provenance under it.
+const pieces = (await getCollection('art', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date));
+---
+
+<BaseLayout title="Art - John Milinovich" description="Art by John Milinovich.">
+  <h1>Art</h1>
+
+  <ul class="pieces">
+    {pieces.map((p) => (
+      <li>
+        <a href={`/art/${p.id}`}>
+          <Image class="cover" src={p.data.cover} alt={p.data.alt} widths={[575, 1150]} sizes="(max-width: 767px) calc(100vw - 4rem), 535px" />
+          <span class="title">{p.data.title}</span>
+          <span class="meta">{[p.data.number, p.data.medium, fmtDate(p.data.date)].filter(Boolean).map((part, i) => <>{i > 0 && ' · '}<span>{part}</span></>)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
+
+<style>
+  h1 {
+    margin-bottom: 2rem;
+  }
+
+  .pieces {
+    list-style: none;
+  }
+
+  .pieces li + li {
+    margin-top: 4rem;
+  }
+
+  .pieces a {
+    display: block;
+    text-decoration: none;
+  }
+
+  .cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--hairline);
+  }
+
+  .title {
+    display: block;
+    margin-top: 1rem;
+    font-size: 1.7rem;
+    line-height: 1.4;
+    color: var(--ink-strong);
+  }
+
+  .pieces a:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .meta span {
+    white-space: nowrap;
+  }
+
+  .meta {
+    display: block;
+    font-family: 'Berkeley Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+</style>

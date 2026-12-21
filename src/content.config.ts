@@ -18,4 +18,24 @@ const writing = defineCollection({
   }),
 });
 
-export const collections = { writing };
+// One folder per piece: index.md (the words) and cover, plus by convention an art.svg (a drawing,
+// inlined as the work so its layers can be shown and hidden) and a generator.js (draws new ones in
+// the browser). Photography needs neither: index.md, a cover, and photos inline in the text.
+// See DESIGN.md §The art section.
+const art = defineCollection({
+  loader: glob({ pattern: "*/index.md", base: "./src/content/art", generateId: ({ entry }) => entry.split('/')[0] }),
+  schema: ({ image }) => z.object({
+    title: z.string(),
+    date: z.string(),
+    number: z.string().optional(), // the studio's catalogue number, e.g. bantam's "008"
+    medium: z.string(),
+    cover: image(),
+    alt: z.string(),
+    caption: z.string().optional(), // under the work as the page first shows it
+    // Parts of the drawing a reader can hide: each id names an element in the SVG
+    toggles: z.array(z.object({ id: z.string(), label: z.string() })).default([]),
+    draft: z.boolean().optional(),
+  }),
+});
+
+export const collections = { writing, art };

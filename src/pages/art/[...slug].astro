@@ -1,0 +1,270 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { fmtDate } from '../../lib/process';
+
+// One page for every piece (DESIGN.md §The art section). The work leads, then the words.
+// What the page can do comes from what's in the piece's folder:
+//   art.svg       the drawing, inlined, so `toggles` can reach its layers by id
+//   generator.js  generate(seed) → { seed, svg, caption }: earns a Generate button and ?seed= replay
+//   neither       the cover image is the work (photography)
+export async function getStaticPaths() {
+  const pieces = await getCollection('art', ({ data }) => !data.draft);
+  return pieces.map((piece) => ({ params: { slug: piece.id }, props: { piece } }));
+}
+
+const { piece } = Astro.props;
+const { Content } = await render(piece);
+const { title, number, medium, date, cover, alt, caption, toggles } = piece.data;
+
+const dir = join(process.cwd(), 'src', 'content', 'art', piece.id);
+const drawing = existsSync(join(dir, 'art.svg')) ? readFileSync(join(dir, 'art.svg'), 'utf8') : null;
+const generative = existsSync(join(dir, 'generator.js'));
+
+// The share card is the art itself, cropped to the card's shape (owner call 2026-12-21).
+const share = await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'png' });
+const byline = [number, medium, fmtDate(date)].filter(Boolean);
+const description = (piece.body || '').split('\n').find((l) => l.trim() && !/^[#!<]/.test(l.trim()))
+  ?.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').slice(0, 160);
+---
+
+<BaseLayout title={title} description={description} ogImage={share.src}>
+  <article class="piece">
+    <header class="piece-header">
+      <h1 class="piece-title">{title}</h1>
+      <p class="byline">{byline.map((part, i) => <>{i > 0 && ' · '}<span>{part}</span></>)}</p>
+    </header>
+
+    <figure class="work" data-piece={piece.id}>
+      <figcaption>
+        <span class="caption" aria-live="polite">{caption}</span>
+        {(toggles.length > 0 || generative) && (
+          <span class="controls" hidden>
+            {toggles.map((t) => (
+              <button type="button" data-toggle={t.id} data-label={t.label} aria-pressed="true">Hide {t.label}</button>
+            ))}
+            {generative && <button type="button" data-generate>Generate</button>}
+          </span>
+        )}
+      </figcaption>
+      <div class="sheet" role="img" aria-label={alt}>
+        {drawing ? <Fragment set:html={drawing} /> : <Image src={cover} alt="" widths={[1000, 2000]} sizes="(max-width: 1040px) calc(100vw - 4rem), 1000px" />}
+        {generative && (
+          <script is:inline>
+            // A ?seed= link draws its own maze in a moment: don't flash the plotted one first.
+            if (new URLSearchParams(location.search).has('seed')) document.currentScript.parentElement.classList.add('pending');
+          </script>
+        )}
+      </div>
+    </figure>
+
+    <div class="piece-content">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  // The page's half of the generator contract. Lazy: a piece's generator loads only when it is
+  // asked for, the first time someone presses Generate or opens a ?seed= link.
+  type Generator = { generate(seed: string | null): { seed: number | string; svg: string; caption?: string } };
+  const generators = import.meta.glob<Generator>('../../content/art/*/generator.js');
+  let run = 0;
+
+  function init() {
+    const work = document.querySelector<HTMLElement>('.work[data-piece]');
+    const sheet = work?.querySelector<HTMLElement>('.sheet');
+    const caption = work?.querySelector<HTMLElement>('.caption');
+    const controls = work?.querySelector<HTMLElement>('.controls');
+    if (!work || !sheet || !caption || !controls) return;
+    const mine = ++run;
+
+    const hidden = new Set<string>();
+    const toggles = [...work.querySelectorAll<HTMLButtonElement>('[data-toggle]')];
+    const apply = () => {
+      for (const b of toggles) {
+        const id = b.dataset.toggle!, off = hidden.has(id);
+        sheet.querySelector<SVGElement>(`#${CSS.escape(id)}`)?.style.setProperty('visibility', off ? 'hidden' : 'visible');
+        b.setAttribute('aria-pressed', String(!off));
+        b.textContent = `${off ? 'Show' : 'Hide'} ${b.dataset.label}`;
+      }
+    };
+    for (const b of toggles) {
+      b.addEventListener('click', () => {
+        const id = b.dataset.toggle!;
+        hidden.has(id) ? hidden.delete(id) : hidden.add(id);
+        apply();
+      });
+    }
+
+    const load = generators[`../../content/art/${work.dataset.piece}/generator.js`];
+    const button = work.querySelector<HTMLButtonElement>('[data-generate]');
+    if (load && button) {
+      const draw = async (seed: string | null) => {
+        button.disabled = true;
+        try {
+          const { generate } = await load();
+          if (mine !== run) return;
+          const t0 = performance.now();
+          const out = generate(seed);
+          const ms = Math.round(performance.now() - t0);
+          sheet.innerHTML = out.svg;
+          sheet.setAttribute('aria-label', `${document.title}, seed ${out.seed}`);
+          caption.textContent = [`seed ${out.seed}`, out.caption, `drawn in ${ms} ms`].filter(Boolean).join(' · ');
+          const url = new URL(location.href);
+          url.searchParams.set('seed', String(out.seed));
+          history.replaceState(history.state, '', url); // keep the router's state; only the address changes
+          apply();
+        } catch (e) {
+          if (mine === run) caption.textContent = `couldn't draw ${seed ? `seed ${seed}` : 'one'}: ${(e as Error).message}`;
+        } finally {
+          button.disabled = false;
+          sheet.classList.remove('pending');
+        }
+      };
+      button.addEventListener('click', () => draw(null));
+      const asked = new URLSearchParams(location.search).get('seed');
+      if (asked) draw(asked);
+    }
+
+    controls.hidden = false;
+    apply();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', () => { run++; });
+</script>
+
+<style>
+  .piece-header {
+    margin-bottom: 3.2rem;
+  }
+
+  .piece-title {
+    font-size: clamp(2.8rem, 2.1rem + 1.4vw, 3.8rem);
+    line-height: 1.15;
+    margin-bottom: 1.4rem;
+  }
+
+  .byline {
+    font-family: 'Berkeley Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+
+  .byline span {
+    white-space: nowrap;
+  }
+
+  /* The work is wider than the words: up to 1000px, centred on the column. Phones keep the
+     column, whose edges already sit 2rem in, and pinch to zoom. */
+  .work {
+    --w: min(100rem, 100vw - 4rem);
+    width: var(--w);
+    margin: 0 calc((100% - var(--w)) / 2) 4rem;
+  }
+
+  @media (max-width: 767px) {
+    .work {
+      --w: 100%;
+    }
+  }
+
+  /* The sheet is the piece's paper, in both themes: the art keeps its own inks and is exempt
+     from the token system (owner call 2026-12-21, DESIGN.md §The art section). */
+  .sheet {
+    background: #fff;
+    border: 1px solid var(--hairline);
+  }
+
+  .sheet :global(svg),
+  .sheet :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .sheet.pending :global(svg) {
+    visibility: hidden;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 2.4rem;
+    margin-bottom: 0.4rem;
+    font-family: 'Berkeley Mono', monospace;
+  }
+
+  .caption {
+    font-size: 1.15rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controls {
+    display: flex;
+    gap: 2rem;
+    margin-left: auto;
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  .controls button {
+    font: inherit;
+    font-size: 1.2rem;
+    color: var(--ink);
+    background: none;
+    border: none;
+    padding: 0;
+    min-height: 44px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.2em;
+  }
+
+  .controls button:hover {
+    color: var(--ink-strong);
+    text-decoration-color: var(--ink-strong);
+  }
+
+  .controls button:disabled {
+    cursor: progress;
+    color: var(--muted);
+  }
+
+  .piece-content :global(p) {
+    margin-bottom: 1.5rem;
+  }
+
+  .piece-content :global(h2) {
+    margin-top: 4rem;
+    margin-bottom: 1rem;
+  }
+
+  .piece-content :global(a) {
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.2em;
+  }
+
+  .piece-content :global(a:hover) {
+    text-decoration-color: var(--ink-strong);
+  }
+
+  .piece-content :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 2.4rem 0;
+  }
+</style>
