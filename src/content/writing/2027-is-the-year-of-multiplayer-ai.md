@@ -1,7 +1,7 @@
 ---
 # The space before "AI" is non-breaking, so the title never strands "AI" on its own line.
 title: "2027 is the year of multiplayer AI"
-date: "2026-12-30"
+date: "2026-12-31"
 description: "At home and at work, my agent and yours will work together. What they learn will help the next person who joins us."
 ---
 
@@ -23,7 +23,7 @@ I can spend two hours with Claude exploring five ideas and paste the winner into
 
 You never saw version two.
 
-You can already [tag @Figma in a comment](https://help.figma.com/hc/en-us/articles/37998629035799-Work-with-the-Figma-agent-in-design-files) and have the agent try an idea on the canvas while you keep working. Whenever I see an agent alongside me in a Figma file or a [Google Doc](https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace), I find myself wanting more. My agent's here.
+You can start to [tag @Figma in a comment](https://help.figma.com/hc/en-us/articles/37998629035799-Work-with-the-Figma-agent-in-design-files) and have the agent try an idea on the canvas while you keep working. Whenever I see an agent alongside me in a Figma file or a [Google Doc](https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace), I find myself wanting more. My agent's here.
 
 *Where's yours?*
 
@@ -37,7 +37,7 @@ I think this happens in consumer and enterprise software at the same time. When 
 
 A few days before Christmas I asked Scout, my ChatGPT assistant, to introduce itself to my other two assistants, Wren and Instinct. They started planning a trip to see Christmas lights with my kids. Wren found an eight-minute artificial snowstorm. Instinct figured out where to park.
 
-In January I wrote [an entire post](/writing/the-agentic-web/) about the protocols agents would use to talk to each other.
+In January I wrote about [the protocols](/writing/the-agentic-web/) agents would use to talk to each other.
 
 Mine used Reply All.
 
@@ -92,7 +92,7 @@ I'd happily let their agents have that conversation. But what if team #2 disband
 
 When I look at the AI tools companies have built in-house, I'm interested in what survives the conversation.
 
-Mixpanel's growth team asked an agent called TAL to help investigate why fewer customers than expected were using multiple products. Product, design and engineering went from that question to a shipped experiment [in one Slack thread](https://mixpanel.com/blog/magic-of-building-multiplayer-ai-agents/). Anyone joining halfway through could catch up.
+Mixpanel's growth team asked an agent called TAL to help investigate why fewer customers than they wanted were using multiple products. Product, design and engineering went from that question to a shipped experiment [in one Slack thread](https://mixpanel.com/blog/magic-of-building-multiplayer-ai-agents/). Anyone joining halfway through could catch up.
 
 At Ramp, the finance team taught [Glass](https://ramp.com/blog/introducing-glass) how to count UK customers. Months later, when co-CEO Eric Glyman asked how many they'd added, Glass knew to exclude US companies with UK offices. It [updates shared files](https://support.ramp.com/how-glass-works/) from the conversations in each space.
 
