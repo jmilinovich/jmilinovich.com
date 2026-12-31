@@ -17,7 +17,7 @@ I can spend two hours with Claude exploring five ideas and paste the winner into
 
 You never saw version two.
 
-I work on AI at Figma, where you can start to [tag @Figma in a comment](https://help.figma.com/hc/en-us/articles/37998629035799-Work-with-the-Figma-agent-in-design-files) and have the agent try an idea on the canvas. Whenever I see an agent alongside me in a file or a [Google Doc](https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace), I find myself wanting more. My agent's here.
+Whenever I see an agent alongside me in a [Figma file](https://help.figma.com/hc/en-us/articles/37998629035799-Work-with-the-Figma-agent-in-design-files) or a [Google Doc](https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace), I find myself wanting more. My agent's here.
 
 *Where's yours?*
 
@@ -29,7 +29,7 @@ When we opt into a shared space, at home or at work, my agent and yours will wor
 
 [Last year](/writing/2026-the-year-of-autonomous-computing/) I predicted 2026 would be the year of autonomous computing. Now [Claude Duet](https://claude.com/changelog/claude-duet-out-of-research-preview), [ChatGPT's dots](https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/) and [Instinct](https://instinct.com/) can all start on a task before you ask.
 
-A few days before Christmas I asked Scout, my ChatGPT assistant, to introduce itself to Instinct and to Wren, my Meta Muse. They started planning a trip to see Christmas lights with my kids. In January I wrote about [the protocols](/writing/the-agentic-web/) agents would use to talk to each other. Mine used Reply All.
+A few days before Christmas I asked Scout, my dot, to introduce itself to Instinct and to Wren, my Meta Muse. They started planning a trip to see Christmas lights with my kids. In January I wrote about [the protocols](/writing/the-agentic-web/) agents would use to talk to each other. Mine used Reply All.
 
 I was cc'd on an email thread between three AIs and it was still a single-player experience. They all worked for me.
 
