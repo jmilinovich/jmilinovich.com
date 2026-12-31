@@ -6,6 +6,8 @@ const writing = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.string(),
+    // Search and share-card description. Absent, the page uses the first paragraph.
+    description: z.string().optional(),
     image: z.string().optional(),
     tags: z.array(z.string()).optional(),
     draft: z.boolean().optional(),

@@ -66,7 +66,7 @@ function extractDescription(body: string): string {
   return '';
 }
 
-const postDescription = extractDescription(post.body || '');
+const postDescription = post.data.description ?? extractDescription(post.body || '');
 ---
 
 <BaseLayout title={post.data.title} description={postDescription || undefined} ogImage={`/og/${post.id}.png`} noindex={post.data.unlisted}>
