@@ -37,6 +37,7 @@ const allPages = [
   { name: 'projects', path: '/projects' },
   { name: 'art', path: '/art' },
   { name: 'art-piece', path: '/art/maelstrom' },
+  { name: 'permission', path: '/art/permission' },
 ];
 
 test.describe('Screenshots', () => {
@@ -295,6 +296,44 @@ test.describe('List structure consistency', () => {
         expect(naturalWidth, `image ${src} on ${p} should load`).toBeGreaterThan(0);
       }
     }
+  });
+
+  test('Permission: the plot, seeded replay and Generate share one geometry', async ({ page }) => {
+    const url = `${BASE}/art/permission`;
+    const drawing = page.locator('.sheet svg');
+    const paths = () => drawing.locator('path').evaluateAll(nodes => nodes.map(node => node.getAttribute('d')));
+    await page.goto(url);
+    await expect(drawing).toHaveAttribute('width', '14in');
+    await expect(drawing).toHaveAttribute('height', '11in');
+    await expect(drawing).toHaveAttribute('viewBox', '0 0 355.6 279.4');
+    await expect(drawing.locator('g')).toHaveAttribute('stroke-width', '0.45');
+    const plot = await paths();
+    expect(plot).toHaveLength(167);
+
+    const comparison = page.locator('[data-compare]');
+    await comparison.click();
+    await expect(comparison).toHaveText('Restore decision');
+    await expect(page.locator('.caption')).toContainText('decision on line 161 removed · 167 lines in chain');
+    const alternate = await paths();
+    expect(alternate).not.toEqual(plot);
+    await page.reload();
+    await expect(comparison).toHaveAttribute('aria-pressed', 'true');
+    expect(await paths()).toEqual(alternate);
+    await comparison.click();
+    await expect(comparison).toHaveText('Remove one decision');
+    expect(await paths()).toEqual(plot);
+
+    await page.goto(`${url}?seed=20`);
+    await expect(page.locator('.caption')).toContainText('seed 20 · 167 lines · 12 starting decisions · drawn in');
+    expect(await paths()).toEqual(plot);
+
+    await page.click('[data-generate]');
+    await expect(page.locator('.caption')).not.toContainText('seed 20 ·');
+    await expect(page).toHaveURL(/[?&]seed=\d+/);
+    const generated = await paths();
+    await page.reload();
+    await expect(page.locator('.caption')).toContainText('drawn in');
+    expect(await paths()).toEqual(generated);
   });
 
   // The art page's generator contract (DESIGN.md §The art section): a piece opens on its own

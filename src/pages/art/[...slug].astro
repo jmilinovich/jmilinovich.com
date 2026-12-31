@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 
 const { piece } = Astro.props;
 const { Content } = await render(piece);
-const { title, number, medium, date, cover, alt, caption, toggles } = piece.data;
+const { title, number, medium, date, cover, alt, caption, toggles, comparison } = piece.data;
 
 const dir = join(process.cwd(), 'src', 'content', 'art', piece.id);
 const drawing = existsSync(join(dir, 'art.svg')) ? readFileSync(join(dir, 'art.svg'), 'utf8') : null;
@@ -46,6 +46,11 @@ const description = (piece.body || '').split('\n').find((l) => l.trim() && !/^[#
             {toggles.map((t) => (
               <button type="button" data-toggle={t.id} data-label={t.label} aria-pressed="true">Hide {t.label}</button>
             ))}
+            {generative && comparison && (
+              <button type="button" data-compare data-show={comparison.show} data-hide={comparison.hide} aria-pressed="false">
+                {comparison.show}
+              </button>
+            )}
             {generative && <button type="button" data-generate>Generate</button>}
           </span>
         )}
@@ -70,7 +75,7 @@ const description = (piece.body || '').split('\n').find((l) => l.trim() && !/^[#
 <script>
   // The page's half of the generator contract. Lazy: a piece's generator loads only when it is
   // asked for, the first time someone presses Generate or opens a ?seed= link.
-  type Generator = { generate(seed: string | null): { seed: number | string; svg: string; caption?: string } };
+  type Generator = { generate(seed: string | null, compare?: boolean): { seed: number | string; svg: string; caption?: string } };
   const generators = import.meta.glob<Generator>('../../content/art/*/generator.js');
   let run = 0;
 
@@ -103,31 +108,45 @@ const description = (piece.body || '').split('\n').find((l) => l.trim() && !/^[#
     const load = generators[`../../content/art/${work.dataset.piece}/generator.js`];
     const button = work.querySelector<HTMLButtonElement>('[data-generate]');
     if (load && button) {
-      const draw = async (seed: string | null) => {
+      const comparison = work.querySelector<HTMLButtonElement>('[data-compare]');
+      const draw = async (seed: string | null, compare = false) => {
         button.disabled = true;
+        if (comparison) comparison.disabled = true;
         try {
           const { generate } = await load();
           if (mine !== run) return;
           const t0 = performance.now();
-          const out = generate(seed);
+          const out = generate(seed, compare);
           const ms = Math.round(performance.now() - t0);
           sheet.innerHTML = out.svg;
           sheet.setAttribute('aria-label', `${document.title}, seed ${out.seed}`);
           caption.textContent = [`seed ${out.seed}`, out.caption, `drawn in ${ms} ms`].filter(Boolean).join(' · ');
           const url = new URL(location.href);
           url.searchParams.set('seed', String(out.seed));
+          if (comparison) {
+            comparison.setAttribute('aria-pressed', String(compare));
+            comparison.textContent = compare ? comparison.dataset.hide! : comparison.dataset.show!;
+            if (compare) url.searchParams.set('compare', '1');
+            else url.searchParams.delete('compare');
+          }
           history.replaceState(history.state, '', url); // keep the router's state; only the address changes
           apply();
         } catch (e) {
           if (mine === run) caption.textContent = `couldn't draw ${seed ? `seed ${seed}` : 'one'}: ${(e as Error).message}`;
         } finally {
           button.disabled = false;
+          if (comparison) comparison.disabled = false;
           sheet.classList.remove('pending');
         }
       };
       button.addEventListener('click', () => draw(null));
-      const asked = new URLSearchParams(location.search).get('seed');
-      if (asked) draw(asked);
+      comparison?.addEventListener('click', () => {
+        const seed = sheet.querySelector('svg')?.dataset.seed;
+        if (seed) draw(seed, comparison.getAttribute('aria-pressed') !== 'true');
+      });
+      const params = new URLSearchParams(location.search);
+      const asked = params.get('seed');
+      if (asked) draw(asked, !!comparison && params.get('compare') === '1');
     }
 
     controls.hidden = false;

@@ -36,6 +36,7 @@ const art = defineCollection({
     caption: z.string().optional(), // under the work as the page first shows it
     // Parts of the drawing a reader can hide: each id names an element in the SVG
     toggles: z.array(z.object({ id: z.string(), label: z.string() })).default([]),
+    comparison: z.object({ show: z.string(), hide: z.string() }).optional(),
     draft: z.boolean().optional(),
   }),
 });
