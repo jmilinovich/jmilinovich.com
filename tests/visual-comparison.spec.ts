@@ -90,9 +90,9 @@ test.describe('Self-consistency across pages', () => {
   });
 
   test('list item titles have consistent styling: writing vs talks', async ({ page }) => {
-    // Writing page: PostCard titles (span.post-card-title)
+    // Writing page: PostCard titles (a.row-title)
     await page.goto(`${BASE}/writing`, { waitUntil: 'networkidle' });
-    const writingTitle = page.locator('.post-card-title').first();
+    const writingTitle = page.locator('.row-title').first();
     const writingStyles = await getStyles(writingTitle, ['font-size', 'line-height']);
 
     // Talks page: talk item links
@@ -109,7 +109,7 @@ test.describe('Self-consistency across pages', () => {
     const dateProps = ['font-size', 'color'];
 
     await page.goto(`${BASE}/writing`, { waitUntil: 'networkidle' });
-    const writingDate = page.locator('.post-card-date').first();
+    const writingDate = page.locator('.row-date').first();
     const writingStyles = await getStyles(writingDate, dateProps);
 
     await page.goto(`${BASE}/talks`, { waitUntil: 'networkidle' });
@@ -122,15 +122,20 @@ test.describe('Self-consistency across pages', () => {
   });
 
   test('list item spacing is consistent: writing vs talks', async ({ page }) => {
+    // Rows are spaced by padding; margin is included so a stray one still fails
+    const spacingProps = ['padding-top', 'padding-bottom', 'margin-top', 'margin-bottom'];
+
     await page.goto(`${BASE}/writing`, { waitUntil: 'networkidle' });
-    const writingCard = page.locator('.post-card').first();
-    const writingMargin = await getStyles(writingCard, ['margin-bottom']);
+    const writingCard = page.locator('.row').first();
+    const writingSpacing = await getStyles(writingCard, spacingProps);
 
     await page.goto(`${BASE}/talks`, { waitUntil: 'networkidle' });
     const talkItem = page.locator('.talk-item').first();
-    const talkMargin = await getStyles(talkItem, ['margin-bottom']);
+    const talkSpacing = await getStyles(talkItem, spacingProps);
 
-    expect(talkMargin['margin-bottom'], 'talk item margin should match post card').toBe(writingMargin['margin-bottom']);
+    for (const prop of spacingProps) {
+      expect(talkSpacing[prop], `talk item ${prop} should match writing row`).toBe(writingSpacing[prop]);
+    }
   });
 
   test('content link colors are consistent across pages', async ({ page }) => {
@@ -138,7 +143,7 @@ test.describe('Self-consistency across pages', () => {
 
     // Writing page links
     await page.goto(`${BASE}/writing`, { waitUntil: 'networkidle' });
-    const writingLink = page.locator('.post-card-link').first();
+    const writingLink = page.locator('.row-title').first();
     linkColors['writing'] = (await getStyles(writingLink, ['color']))['color'];
 
     // Talks page links
@@ -192,15 +197,15 @@ test.describe('List structure consistency', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test('writing and talks use consistent list item pattern', async ({ page }) => {
-    // Writing: each .post-card should have a title and date
+    // Writing: each .row should have a title and date
     await page.goto(`${BASE}/writing`, { waitUntil: 'networkidle' });
-    const writingItems = page.locator('.post-card');
+    const writingItems = page.locator('.row');
     const writingCount = await writingItems.count();
-    expect(writingCount, 'writing should have post cards').toBeGreaterThan(0);
+    expect(writingCount, 'writing should have rows').toBeGreaterThan(0);
 
     const firstWriting = writingItems.first();
-    await expect(firstWriting.locator('.post-card-title')).toBeVisible();
-    await expect(firstWriting.locator('.post-card-date')).toBeVisible();
+    await expect(firstWriting.locator('.row-title')).toBeVisible();
+    await expect(firstWriting.locator('.row-date')).toBeVisible();
 
     // Talks: each .talk-item should have a link and date
     await page.goto(`${BASE}/talks`, { waitUntil: 'networkidle' });
@@ -268,14 +273,15 @@ test.describe('List structure consistency', () => {
 
   test('all post links resolve to valid pages', async ({ page }) => {
     await page.goto(`${BASE}/writing`, { waitUntil: 'networkidle' });
-    // Collect hrefs first, then navigate
-    const hrefs = await page.locator('.post-card-link').evaluateAll(
-      (els) => els.slice(0, 5).map((el) => el.getAttribute('href'))
+    const hrefs = await page.locator('.row-title').evaluateAll(
+      (els) => els.map((el) => el.getAttribute('href'))
     );
+    // An empty list would skip the loop and pass without checking anything
+    expect(hrefs.length, 'writing should link to essays').toBeGreaterThan(0);
     for (const href of hrefs) {
-      expect(href).toBeTruthy();
-      const response = await page.goto(`${BASE}${href}`, { waitUntil: 'networkidle' });
-      expect(response?.status(), `${href} should return 200`).toBe(200);
+      expect(href, 'essay link should point into /writing/').toMatch(/^\/writing\/./);
+      const response = await page.request.get(`${BASE}${href}`);
+      expect(response.status(), `${href} should return 200`).toBe(200);
     }
   });
 
