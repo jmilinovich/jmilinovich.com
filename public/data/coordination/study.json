@@ -1,0 +1,925 @@
+{
+  "models": [
+    {
+      "id": "sol",
+      "name": "GPT-6.2 Sol",
+      "cuts": 0,
+      "readers": 16,
+      "baseline": 58,
+      "visible": 127,
+      "gains": 82,
+      "losses": 13,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 192,
+      "board_attempted": 192,
+      "both_attempted": 192,
+      "private_correct_both": 58,
+      "board_correct_both": 127,
+      "privatePrice": 2.3953,
+      "privateFrontier": false,
+      "boardPrice": 2.61702188,
+      "boardFrontier": false
+    },
+    {
+      "id": "astra",
+      "name": "GPT-6.3 Astra",
+      "cuts": 0,
+      "readers": 16,
+      "baseline": 72,
+      "visible": 101,
+      "gains": 65,
+      "losses": 36,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 192,
+      "board_attempted": 192,
+      "both_attempted": 192,
+      "private_correct_both": 72,
+      "board_correct_both": 101,
+      "privatePrice": 10.14722917,
+      "privateFrontier": false,
+      "boardPrice": 9.8294625,
+      "boardFrontier": false
+    },
+    {
+      "id": "sonnet",
+      "name": "Claude Sonnet 5.6",
+      "cuts": 0,
+      "readers": 16,
+      "baseline": 180,
+      "visible": 180,
+      "gains": 12,
+      "losses": 12,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 192,
+      "board_attempted": 192,
+      "both_attempted": 192,
+      "private_correct_both": 180,
+      "board_correct_both": 180,
+      "privatePrice": 2.88669375,
+      "privateFrontier": true,
+      "boardPrice": 2.74735,
+      "boardFrontier": true
+    },
+    {
+      "id": "opus",
+      "name": "Claude Opus 5.6",
+      "cuts": 0,
+      "readers": 16,
+      "baseline": 192,
+      "visible": 192,
+      "gains": 0,
+      "losses": 0,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 192,
+      "board_attempted": 192,
+      "both_attempted": 192,
+      "private_correct_both": 192,
+      "board_correct_both": 192,
+      "privatePrice": 4.14571458,
+      "privateFrontier": true,
+      "boardPrice": 3.99976042,
+      "boardFrontier": true
+    },
+    {
+      "id": "neon",
+      "name": "Gemini 4 Neon",
+      "cuts": 9,
+      "readers": 16,
+      "baseline": 96,
+      "visible": 159,
+      "gains": 69,
+      "losses": 6,
+      "gains_from_blank": 59,
+      "losses_to_blank": 0,
+      "private_attempted": 120,
+      "board_attempted": 180,
+      "both_attempted": 120,
+      "private_correct_both": 96,
+      "board_correct_both": 100,
+      "privatePrice": 11.12163594,
+      "privateFrontier": false,
+      "boardPrice": 10.47736406,
+      "boardFrontier": false
+    },
+    {
+      "id": "helium",
+      "name": "Gemini Helium",
+      "cuts": 39,
+      "readers": 11,
+      "baseline": 0,
+      "visible": 18,
+      "gains": 18,
+      "losses": 0,
+      "gains_from_blank": 18,
+      "losses_to_blank": 0,
+      "private_attempted": 0,
+      "board_attempted": 24,
+      "both_attempted": 0,
+      "private_correct_both": 0,
+      "board_correct_both": 0,
+      "privatePrice": 6.14810703,
+      "privateFrontier": false,
+      "boardPrice": 6.11318437,
+      "boardFrontier": false
+    },
+    {
+      "id": "qwen-large",
+      "name": "Qwen 3.8 2.4T",
+      "cuts": 0,
+      "readers": 0,
+      "baseline": 0,
+      "visible": 0,
+      "gains": 0,
+      "losses": 0,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 12,
+      "board_attempted": 48,
+      "both_attempted": 0,
+      "private_correct_both": 0,
+      "board_correct_both": 0,
+      "privatePrice": 1.90544479,
+      "privateFrontier": false,
+      "boardPrice": 1.99512917,
+      "boardFrontier": false
+    },
+    {
+      "id": "qwen-35b",
+      "name": "Qwen 4 35B",
+      "cuts": 48,
+      "readers": 0,
+      "baseline": 0,
+      "visible": 0,
+      "gains": 0,
+      "losses": 0,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 0,
+      "board_attempted": 0,
+      "both_attempted": 0,
+      "private_correct_both": 0,
+      "board_correct_both": 0,
+      "privatePrice": 0.29761656,
+      "privateFrontier": false,
+      "boardPrice": 0.29761656,
+      "boardFrontier": false
+    },
+    {
+      "id": "deepseek-pro",
+      "name": "DeepSeek V4 Pro",
+      "cuts": 47,
+      "readers": 3,
+      "baseline": 0,
+      "visible": 0,
+      "gains": 0,
+      "losses": 0,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 0,
+      "board_attempted": 0,
+      "both_attempted": 0,
+      "private_correct_both": 0,
+      "board_correct_both": 0,
+      "privatePrice": 2.18981411,
+      "privateFrontier": false,
+      "boardPrice": 2.18997458,
+      "boardFrontier": false
+    },
+    {
+      "id": "deepseek-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "cuts": 3,
+      "readers": 16,
+      "baseline": 145,
+      "visible": 163,
+      "gains": 30,
+      "losses": 12,
+      "gains_from_blank": 12,
+      "losses_to_blank": 12,
+      "private_attempted": 180,
+      "board_attempted": 168,
+      "both_attempted": 156,
+      "private_correct_both": 133,
+      "board_correct_both": 151,
+      "privatePrice": 0.17922311,
+      "privateFrontier": true,
+      "boardPrice": 0.18694628,
+      "boardFrontier": true
+    },
+    {
+      "id": "kimi-pro",
+      "name": "Kimi K3.1 Pro",
+      "cuts": 6,
+      "readers": 16,
+      "baseline": 69,
+      "visible": 62,
+      "gains": 12,
+      "losses": 19,
+      "gains_from_blank": 0,
+      "losses_to_blank": 8,
+      "private_attempted": 192,
+      "board_attempted": 132,
+      "both_attempted": 132,
+      "private_correct_both": 61,
+      "board_correct_both": 62,
+      "privatePrice": 5.40970833,
+      "privateFrontier": false,
+      "boardPrice": 5.77692396,
+      "boardFrontier": false
+    },
+    {
+      "id": "kimi-26",
+      "name": "Kimi K2.6",
+      "cuts": 48,
+      "readers": 0,
+      "baseline": 0,
+      "visible": 0,
+      "gains": 0,
+      "losses": 0,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 0,
+      "board_attempted": 0,
+      "both_attempted": 0,
+      "private_correct_both": 0,
+      "board_correct_both": 0,
+      "privatePrice": 3.31822594,
+      "privateFrontier": false,
+      "boardPrice": 3.31822594,
+      "boardFrontier": false
+    },
+    {
+      "id": "inkling-small",
+      "name": "Inkling 2 Small",
+      "cuts": 48,
+      "readers": 0,
+      "baseline": 0,
+      "visible": 0,
+      "gains": 0,
+      "losses": 0,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 0,
+      "board_attempted": 0,
+      "both_attempted": 0,
+      "private_correct_both": 0,
+      "board_correct_both": 0,
+      "privatePrice": 0.83940656,
+      "privateFrontier": false,
+      "boardPrice": 0.83940656,
+      "boardFrontier": false
+    },
+    {
+      "id": "inkling-mini",
+      "name": "Inkling 2 Mini",
+      "cuts": 48,
+      "readers": 0,
+      "baseline": 0,
+      "visible": 0,
+      "gains": 0,
+      "losses": 0,
+      "gains_from_blank": 0,
+      "losses_to_blank": 0,
+      "private_attempted": 0,
+      "board_attempted": 0,
+      "both_attempted": 0,
+      "private_correct_both": 0,
+      "board_correct_both": 0,
+      "privatePrice": 0.25081164,
+      "privateFrontier": false,
+      "boardPrice": 0.25081164,
+      "boardFrontier": false
+    }
+  ],
+  "outcomes": {
+    "sol_private": "100000000100000010001000000000000100001101000011111111111111000000000000011000000010000000000000001000010101011010000001111101010001000000000000010100000100001001000000010011101110110110100100",
+    "sol_board": "111111111111111111111111101011000000111111111111111111111111000000000000000000000000000000000000100001000000011110011111001011000110111111111011111111111111111111111111111111111111111111111111",
+    "astra_private": "000000000000010000101000111111011101000100001000000000000000000010000000111010110111000111101010101011010111111111111111100100000001000000101011000000000000111100001001110010111000000000001100",
+    "astra_board": "000011000001000000000000000000000000100111111001111111111111111110110111011100100011111111111111000000000000010000000111110001110001111111111111010000100010111111111111111111111111000001000000",
+    "sonnet_private": "000000000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "sonnet_board": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "opus_private": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "opus_board": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "neon_private": "111111111111111111111111111001000100111111111111011111110111110101101111xxxxxxxxxxxx111111111111111111111111xxxxxxxxxxxx111111111111xxxxxxxxxxxxxxxxxxxxxxxx000000000000xxxxxxxxxxxxxxxxxxxxxxxx",
+    "neon_board": "111111111111101111110101111111111111111111111111111111111111100101101111111111111101110111011111111111111111111111111111111111111111xxxxxxxxxxxx111111111111010000000000111111111111111111111111",
+    "helium_private": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "helium_board": "xxxxxxxxxxxx111111111111xxxxxxxxxxxx010110011010xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "qwen-large_private": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx000000000000xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "qwen-large_board": "000000000000000000000000xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx000000000000xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx000000000000",
+    "qwen-35b_private": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "qwen-35b_board": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "deepseek-pro_private": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "deepseek-pro_board": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "deepseek-flash_private": "111111111111xxxxxxxxxxxx111111111111111111111111111111111111111111111111000000000011111111111111111111111111111111111011111111111111111111111111111111111111000000000000111111111111000000000000",
+    "deepseek-flash_board": "111111111111111111111111111111111111111111111111111111111111xxxxxxxxxxxx001101110111111111111111111111111111111111111011111111111111111111111111111111111111111111111111111111111111xxxxxxxxxxxx",
+    "kimi-pro_private": "000010100000101111011100000000000000100000000100111011101101000000000000111111111111100000010101111111111111000000000000101110111111011011111110000000001000000000000000000000000000000000000000",
+    "kimi-pro_board": "000000000000xxxxxxxxxxxx000000000000111010000101110000000000xxxxxxxxxxxx111111111111110101110101111111111111xxxxxxxxxxxx111111111111111011111101000000000000xxxxxxxxxxxxxxxxxxxxxxxx000000000000",
+    "kimi-26_private": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "kimi-26_board": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "inkling-small_private": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "inkling-small_board": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "inkling-mini_private": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "inkling-mini_board": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "sol-repeat_private": "000100001000111111111111111111111111001000000000010000000000101010101100000000000000000000100000111111111111011101111001111111111111111111111111111100111111010100000001000000110000000000000000",
+    "sol-repeat_board": "000000000000111111111111111111111111101010010111111111111111111111111111111111111111000100100100000000000000100111110000111111111111000000000000011100011111111111101111111111111111110110100100"
+  },
+  "comparisons": {
+    "sol/sol-repeat/private": {
+      "both": 23,
+      "first": 35,
+      "second": 71,
+      "neither": 63,
+      "changes": 106,
+      "byQueue": [
+        4,
+        10,
+        11,
+        4,
+        11,
+        6,
+        3,
+        1,
+        8,
+        6,
+        5,
+        12,
+        7,
+        5,
+        7,
+        6
+      ],
+      "bounds": [
+        {
+          "groups": 1,
+          "gains": 36,
+          "losses": 0
+        },
+        {
+          "groups": 4,
+          "gains": 46,
+          "losses": 10
+        },
+        {
+          "groups": 16,
+          "gains": 65,
+          "losses": 29
+        },
+        {
+          "groups": 192,
+          "gains": 71,
+          "losses": 35
+        }
+      ],
+      "shuffledQueue": 106.8333,
+      "shuffledAll": 95.2083
+    },
+    "sol/astra/private": {
+      "both": 23,
+      "first": 35,
+      "second": 49,
+      "neither": 85,
+      "changes": 84,
+      "byQueue": [
+        2,
+        3,
+        9,
+        5,
+        12,
+        1,
+        6,
+        6,
+        4,
+        8,
+        4,
+        4,
+        3,
+        6,
+        5,
+        6
+      ],
+      "bounds": [
+        {
+          "groups": 1,
+          "gains": 14,
+          "losses": 0
+        },
+        {
+          "groups": 4,
+          "gains": 18,
+          "losses": 4
+        },
+        {
+          "groups": 16,
+          "gains": 43,
+          "losses": 29
+        },
+        {
+          "groups": 192,
+          "gains": 49,
+          "losses": 35
+        }
+      ],
+      "shuffledQueue": 93.3333,
+      "shuffledAll": 86.5
+    },
+    "sol-repeat/astra/private": {
+      "both": 43,
+      "first": 51,
+      "second": 29,
+      "neither": 69,
+      "changes": 80,
+      "byQueue": [
+        2,
+        9,
+        2,
+        3,
+        1,
+        5,
+        9,
+        5,
+        4,
+        4,
+        9,
+        8,
+        10,
+        3,
+        4,
+        2
+      ],
+      "bounds": [
+        {
+          "groups": 1,
+          "gains": 0,
+          "losses": 22
+        },
+        {
+          "groups": 4,
+          "gains": 8,
+          "losses": 30
+        },
+        {
+          "groups": 16,
+          "gains": 28,
+          "losses": 50
+        },
+        {
+          "groups": 192,
+          "gains": 29,
+          "losses": 51
+        }
+      ],
+      "shuffledQueue": 86.6667,
+      "shuffledAll": 95.5
+    },
+    "sol/sol-repeat/board": {
+      "both": 80,
+      "first": 47,
+      "second": 45,
+      "neither": 20,
+      "changes": 92,
+      "byQueue": [
+        12,
+        0,
+        8,
+        5,
+        0,
+        12,
+        12,
+        3,
+        2,
+        9,
+        7,
+        11,
+        4,
+        1,
+        0,
+        6
+      ],
+      "bounds": [
+        {
+          "groups": 1,
+          "gains": 0,
+          "losses": 2
+        },
+        {
+          "groups": 4,
+          "gains": 27,
+          "losses": 29
+        },
+        {
+          "groups": 16,
+          "gains": 42,
+          "losses": 44
+        },
+        {
+          "groups": 192,
+          "gains": 45,
+          "losses": 47
+        }
+      ],
+      "shuffledQueue": 89.0,
+      "shuffledAll": 86.6354
+    },
+    "sol/astra/board": {
+      "both": 67,
+      "first": 60,
+      "second": 34,
+      "neither": 31,
+      "changes": 94,
+      "byQueue": [
+        9,
+        12,
+        4,
+        4,
+        0,
+        10,
+        6,
+        12,
+        2,
+        5,
+        9,
+        1,
+        9,
+        0,
+        0,
+        11
+      ],
+      "bounds": [
+        {
+          "groups": 1,
+          "gains": 0,
+          "losses": 26
+        },
+        {
+          "groups": 4,
+          "gains": 28,
+          "losses": 54
+        },
+        {
+          "groups": 16,
+          "gains": 30,
+          "losses": 56
+        },
+        {
+          "groups": 192,
+          "gains": 34,
+          "losses": 60
+        }
+      ],
+      "shuffledQueue": 93.0,
+      "shuffledAll": 94.3854
+    },
+    "sol-repeat/astra/board": {
+      "both": 66,
+      "first": 59,
+      "second": 35,
+      "neither": 32,
+      "changes": 94,
+      "byQueue": [
+        3,
+        12,
+        12,
+        7,
+        0,
+        2,
+        6,
+        9,
+        0,
+        10,
+        6,
+        12,
+        7,
+        1,
+        0,
+        7
+      ],
+      "bounds": [
+        {
+          "groups": 1,
+          "gains": 0,
+          "losses": 24
+        },
+        {
+          "groups": 4,
+          "gains": 5,
+          "losses": 29
+        },
+        {
+          "groups": 16,
+          "gains": 26,
+          "losses": 50
+        },
+        {
+          "groups": 192,
+          "gains": 35,
+          "losses": 59
+        }
+      ],
+      "shuffledQueue": 87.6667,
+      "shuffledAll": 94.4896
+    }
+  },
+  "repeatedGains": {
+    "baseline": 46,
+    "visible": 42,
+    "gains": 14,
+    "losses": 18,
+    "gains_from_blank": 0,
+    "losses_to_blank": 0,
+    "private_attempted": 82,
+    "board_attempted": 82,
+    "both_attempted": 82,
+    "private_correct_both": 46,
+    "board_correct_both": 42
+  },
+  "validation": {
+    "open": {
+      "n": 64,
+      "correct": 60,
+      "onlyCitations": 0
+    },
+    "closed": {
+      "n": 80,
+      "correct": 69,
+      "onlyCitations": 7
+    }
+  },
+  "projects": [
+    {
+      "field": "finance",
+      "seed": 42801,
+      "split": 0,
+      "private": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "board": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "field": "finance",
+      "seed": 42802,
+      "split": 0,
+      "private": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "board": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "field": "finance",
+      "seed": 42801,
+      "split": 1,
+      "private": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "board": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "field": "finance",
+      "seed": 42802,
+      "split": 1,
+      "private": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "board": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "field": "launch",
+      "seed": 43801,
+      "split": 0,
+      "private": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "board": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "field": "launch",
+      "seed": 43802,
+      "split": 0,
+      "private": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "board": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "field": "launch",
+      "seed": 43801,
+      "split": 1,
+      "private": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "board": [
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "field": "launch",
+      "seed": 43802,
+      "split": 1,
+      "private": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "board": [
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "field": "research",
+      "seed": 41801,
+      "split": 0,
+      "private": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "board": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "field": "research",
+      "seed": 41802,
+      "split": 0,
+      "private": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "board": [
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "field": "research",
+      "seed": 41801,
+      "split": 1,
+      "private": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "board": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "field": "research",
+      "seed": 41802,
+      "split": 1,
+      "private": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "board": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "field": "software",
+      "seed": 44801,
+      "split": 0,
+      "private": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "board": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "field": "software",
+      "seed": 44802,
+      "split": 0,
+      "private": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "board": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "field": "software",
+      "seed": 44801,
+      "split": 1,
+      "private": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "board": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "field": "software",
+      "seed": 44802,
+      "split": 1,
+      "private": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "board": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

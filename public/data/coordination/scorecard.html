@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CoordinationBench • Model analysis</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="CoordinationBench · 14 models with and without peer notes">
+<meta property="og:image" content="https://mili.dev/data/coordination/scorecard.png">
+<meta property="og:url" content="https://mili.dev/data/coordination/scorecard.html">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#10253b;--muted:#53677d;--border:#dfe6ea;--paper:#fff;--bg:#f5f7f9;--teal:#006e63;--sea:#dcf3ed;--neg:#ad401d;--soft:#f0f4f7}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--border)}
+main,.nav{width:min(1440px,94%);margin:auto}
+.nav,.brand,.spread,.inline,.control,.legend,.sectionhead,.title,.switch,.panelnav,footer,.rowhead{display:flex;align-items:center;gap:12px}
+.nav,.spread,.title,.sectionhead,.rowhead,footer{justify-content:space-between}
+.nav{min-height:64px}.brand{gap:9px;font-size:20px;font-weight:730;letter-spacing:-.7px}.brand svg{display:block}
+a{color:var(--teal);text-underline-offset:3px}.nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:550}.nav a:hover{text-decoration:underline}
+.nav .inline{gap:23px}.nav .download{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:white;padding:8px 13px;border-radius:7px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,3.2vw,44px);letter-spacing:-1.6px;line-height:1.13;font-weight:690}
+h2{font-size:19px;line-height:1.25;letter-spacing:-.55px}h3{font-size:15px;font-weight:650}
+p,.muted,small,footer{color:var(--muted)}small{font-size:12px}
+.title{padding:32px 0 22px;align-items:flex-end}.title p{margin-top:8px;font-size:15px;max-width:800px}.stamp{text-align:right;flex-shrink:0}
+.eyebrow,.meta{font:600 11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;letter-spacing:1.1px;color:var(--teal)}
+.eyebrow{margin-bottom:9px}.meta{color:var(--muted)}.audit{display:inline-flex;gap:5px;color:var(--teal);align-items:center;font-weight:620}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:20px}
+.box,.cards{background:var(--paper);border-radius:12px;border:1px solid var(--border);box-shadow:0 2px 3px #203d581f;min-width:0}
+.stat{margin:19px 0;padding:0 22px;border-left:1px solid var(--border);min-width:0}
+.stat:first-child{border:0}.stat strong{display:block;font-size:30px;letter-spacing:-1.1px;line-height:1.4}.stat .note{font-size:13px;color:var(--muted);line-height:1.4}
+button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid var(--border);border-radius:6px;padding:6px 11px;white-space:nowrap}
+button:hover,select:hover{background:var(--soft)}button:focus-visible,a:focus-visible,[tabindex]:focus-visible,select:focus-visible{outline:3px solid #4e91dd;outline-offset:2px}
+button:disabled{opacity:.3;cursor:default}button,select,.legend,.control{font-size:13px;font-weight:520}
+.control{justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.switch{gap:3px;background:#e6ebf0;border:1px solid #dce2e8;border-radius:8px;padding:3px}
+.switch button{border:0;background:none;color:var(--muted);padding:6px 15px}
+.switch button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #1232;font-weight:650}
+.legend{gap:6px;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:16px}
+.pill[aria-pressed=false]{color:var(--muted);background:transparent;border-style:dashed}.pill[aria-pressed=false] .dot{opacity:.28}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.plain{border:0;background:none;padding:4px 5px;color:var(--teal)}
+.grid{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(390px,1fr);gap:16px}
+.pad{padding:21px 22px}.box p{font-size:13px;line-height:1.55;margin-top:5px}
+.sectionhead{align-items:flex-start;flex-wrap:wrap;gap:7px}
+.graph{position:relative;margin-top:12px}
+.graph svg{display:block;width:100%;height:auto;overflow:visible}
+.graph text{font-family:inherit;fill:var(--muted);font-size:11px}
+.graph .plabel{font-size:11px;fill:var(--ink);font-weight:580;paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
+.graph .point{cursor:pointer}.point:hover .mark,.point:focus .mark{stroke:var(--ink);stroke-width:2px}
+.graph .axis{font-weight:580;font-size:12px}
+.graph .tip{position:absolute;pointer-events:none;background:var(--ink);color:white;border-radius:8px;box-shadow:0 4px 15px #1122;width:max-content;max-width:250px;font-size:12px;line-height:1.6;padding:9px 13px;z-index:5}
+.graph .tip b{display:block;font-size:13px}
+.key{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.key:before{content:"";width:20px;border-top:2px dashed var(--teal)}
+.chartfoot{border-top:1px solid var(--border);padding-top:12px;margin-top:8px;line-height:1.5}
+.barhead,.barrow{display:grid;grid-template-columns:143px 1fr 58px;align-items:center;gap:9px}
+.barhead{color:var(--muted);font-size:11px;margin:14px 0 4px}
+.barrow{padding:0 4px;border:0;background:none;min-height:27px;line-height:1.1;width:100%;text-align:left;font-size:12px;white-space:normal}
+.barrow.active{background:#e8f2f3}.barrow b,.barhead span:last-child{text-align:right}
+.bartrack{position:relative;height:12px;background:linear-gradient(90deg,transparent 49.6%,#e0e6eb 49.6% 50.5%,transparent 50.5%)}
+.link{position:absolute;top:5px;height:2px;background:var(--c)}
+.pin{position:absolute;border-radius:50%;height:10px;width:10px;top:1px;transform:translateX(-50%);background:var(--c);border:1.5px solid white;box-shadow:0 0 0 1px var(--c)}
+.pin.hollow{background:white;border:2px solid var(--c);box-shadow:none}
+.up{color:var(--teal)}.down{color:var(--neg)}
+.detail{margin:16px 0;display:grid;grid-template-columns:1fr 1.6fr;gap:24px}
+#selection h2{font-size:22px;margin:7px 0 5px}.tag{font-weight:600;background:var(--sea);color:var(--teal);font-size:11px;padding:3px 7px;border-radius:5px}
+.warn{background:#fff1df;color:#8b4410}.insight{font-size:15px;line-height:1.5;margin:10px 0}
+.quality-note{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;margin-bottom:14px;font-size:13px;border-left:3px solid #c57226;background:#fff6e8;color:#743e19;border-radius:4px}
+.quality-note button{color:#743e19;border-color:#edd2ae}.flag{color:#9e5719;margin-left:4px;font-size:12px}
+.technical{font:12px/1.5 ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}
+.routes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:11px 0 7px}
+.route{border:1px solid var(--border);background:#f8fafb;padding:11px 13px;border-radius:8px}
+.route strong{font-size:21px;font-weight:650;letter-spacing:-.7px;white-space:nowrap;display:block;margin:3px 0}
+.heatbox{display:grid;grid-template-columns:1fr 2fr;gap:24px;margin-top:16px}
+.heatbox select{margin:15px 0 6px}
+.heatrow{display:grid;grid-template-columns:minmax(160px,1.7fr) repeat(4,1fr);align-items:center;gap:4px;padding:2px 4px;border:0;width:100%;text-align:center;font-size:12px;white-space:normal}
+.heatrow span:first-child{text-align:left;font-weight:560}
+.heatrow .cell{padding:4px 0;border-radius:4px;font-weight:620;background:var(--soft)}
+.heatrow.active{outline:1.5px solid var(--teal)}
+.heatrow .empty{background:repeating-linear-gradient(-45deg,#f9fbfc,#f9fbfc 4px,#e8edf0 4px,#e8edf0 6px);color:var(--muted)}
+@media(max-width:920px){.heatbox{grid-template-columns:1fr;gap:12px}}
+@media(max-width:590px){.heatrow{grid-template-columns:minmax(90px,2.5fr) repeat(4,1fr);font-size:10px;gap:3px}.heatrow .cell{padding:6px 0}}
+.strip{height:5px;margin:9px 0;border-radius:4px;background:#e1e8ee;overflow:hidden;display:flex;justify-content:space-between}
+.strip span{height:100%}.route .spread{font-size:12px;flex-wrap:wrap;gap:2px}
+.scroll{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;text-align:right}
+th,td{border-bottom:1px solid var(--border);padding:10px 9px}th{background:#f0f4f6;color:var(--muted);font-size:12px;text-align:right}
+th button{border:0;background:none;padding:0;font-size:12px;font-weight:600}th[aria-sort] button{color:var(--teal)}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background-color:white;z-index:1}
+th:first-child{background:#f0f4f6}td:first-child button{padding:0;background:none;border:0;font-weight:630}
+tr.selected td{background:#eaf4f3}tr:hover td{background:#f5f8fb}
+td .dot{margin-right:9px}td .tag{margin-left:8px}
+.footnotes{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}
+footer{font-size:12px;padding:22px 0 38px;flex-wrap:wrap}.notice{padding:12px 16px;background:#fff3da;border-radius:8px;color:#764015;margin-bottom:12px}
+[hidden]{display:none!important}
+@media(max-width:1120px){.grid{grid-template-columns:minmax(0,1.45fr) minmax(350px,1fr)}.pad{padding:17px}.detail{grid-template-columns:1fr}.stat{padding:0 16px}.barrow{font-size:11px}.barrow,.barhead{grid-template-columns:115px 1fr 53px}}
+@media(max-width:920px){.grid,.footnotes{grid-template-columns:1fr}.barrow,.barhead{grid-template-columns:145px 1fr 55px}.barrow{font-size:13px;min-height:30px}.stamp{display:none}.cards{grid-template-columns:1fr 1fr}.stat:nth-child(3){border:0}.stat{margin:12px 0}.nav a:not(.download){display:none}}
+@media(max-width:590px){.brand{font-size:17px}.nav .download{font-size:12px;padding:7px 9px}.nav{min-height:54px}.title{padding:23px 0 15px}.title p{font-size:14px}.pad{padding:15px}.stat{padding:0 12px}.stat strong{font-size:24px}.meta{font-size:10px}.stat .note{font-size:12px}.routes{grid-template-columns:1fr 1fr}.barrow,.barhead{grid-template-columns:116px 1fr 49px;gap:7px}.barrow{font-size:11px}.legend{gap:5px}.pill{font-size:12px;padding:5px 8px}.control .inline{flex-wrap:wrap}.grid,.detail{gap:12px}h2{font-size:18px}td,th{padding:9px 7px}td:first-child,th:first-child{position:static}footer .inline{flex-wrap:wrap}}
+@media print{body{background:white}.control,.download,.nav a,.panelnav{display:none!important}.box,.cards{box-shadow:none;break-inside:avoid}.grid{display:block}.box{margin-bottom:10px}main{width:100%}.scroll{overflow:visible}table{font-size:10px;white-space:normal}.graph svg{max-height:340px}}
+</style>
+<header><div class="nav">
+<div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect x="0" y="0" width="32" height="32" rx="8" fill="#10253b"/><path d="M7 22V11l9 5 9-8v12l-9 5z" fill="#58d7ba"/><path d="M7 11l9-5 9 2-9 8z" fill="#fff"/><path d="M16 16v9l9-5V8z" fill="#00a692"/></svg>CoordinationBench</div>
+<nav class="inline"><a href="#analysis">Frontier</a><a href="#results">Leaderboard</a><a href="#routeview">Routes</a><a href="#method">Method</a><a class="download" href="models.csv" download><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Download CSV</a></nav>
+</div></header>
+<main>
+<section class="title">
+<div><div class="eyebrow">01 &nbsp;/&nbsp; Shared notes study &nbsp; · &nbsp; December 2026</div>
+<h1>What are peer notes worth?</h1>
+<p>Same 192 deliveries. Same two turns. Each worker gets its own notes, then we test what changes when it can also read three peers’ posts.</p></div>
+<div class="stamp"><span class="audit">✓ Independently replayed</span><br><small id="stamp"></small></div>
+</section>
+<div class="notice" id="missing" hidden></div>
+<div class="cards" id="cards"></div>
+<div class="quality-note" id="warning"><span id="warningText"></span><button id="toggleClean">Show only fully answered runs</button></div>
+<div class="control" id="analysis">
+<div class="legend" id="filters" aria-label="Filter model families"></div>
+<div class="inline"><div class="switch" aria-label="Frontier condition"><button data-mode="private">Private</button><button data-mode="board">Shared board</button></div><button class="plain" id="reset">Reset</button></div>
+</div>
+<div class="grid">
+<section class="box pad">
+<div class="sectionhead"><div><h2>Cost vs. accuracy</h2><p id="chartNote"></p></div><span class="key">Pareto frontier</span></div>
+<div class="graph" id="chart"></div>
+<p class="chartfoot" id="efficient"></p>
+</section>
+<section class="box pad">
+<div class="sectionhead"><div><h2>Change with peer notes</h2><p>○ Private &nbsp; → &nbsp; ● Shared board &nbsp; · &nbsp; percentage points</p></div><select id="order" aria-label="Order models"><option value="delta">By gain</option><option value="board">By board score</option><option value="private">By private score</option></select></div>
+<div class="barhead"><span>Model</span><span class="spread"><span>0</span><span>50</span><span>100%</span></span><span>Δ pp</span></div>
+<div id="bars"></div><p class="chartfoot">Select a model for the delivery counts behind its change.</p>
+</section>
+</div>
+<section class="box pad detail" id="detail">
+<div id="selection" aria-live="polite"></div><div><div class="rowhead"><h3>Results by route</h3><small>Private → board &nbsp; / &nbsp; 48</small></div><div class="routes" id="routes"></div><div id="changes"></div></div>
+</section>
+<section id="results" class="box pad">
+<div class="sectionhead"><div><h2>Model leaderboard</h2><p id="condition"></p></div><button id="quality" aria-pressed="false">Hide runs with cutoffs</button></div>
+<div class="scroll"><table aria-label="Model results"><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<p class="chartfoot">Click a column to sort. Accuracy includes blanks and cutoffs. Attempted is the share of deliveries with an answer. Valid turns measure response format. Readers are workers whose board included a peer post. Costs include both turns for each condition.</p>
+</section>
+<section class="box pad heatbox" id="routeview">
+<div><h2>Does the gain travel across routes?</h2>
+<p>Each column is a different depot pair. All four workers on a route rely on the same source material. A shared mistake can affect many of their 48 deliveries.</p>
+<select id="metric" aria-label="Route comparison">
+<option value="net">Net change in correct deliveries</option><option value="gains">Newly correct</option><option value="losses">Previously correct, now missed</option><option value="workers_with_notes">Workers receiving peer notes</option><option value="cutoffs">Calls hitting the output limit</option>
+</select>
+<p id="mapKey"></p>
+<p>Stripes mark routes where nobody received a peer post. Those workers got the same final prompt twice. Their scores still count.</p>
+<p>Select a model to see its full breakdown.</p></div>
+<div id="heat"></div>
+</section>
+<section class="footnotes" id="method">
+<article class="box pad"><h2>How to read the frontier</h2>
+<p>A point is efficient if no other visible model costs less or the same and solves at least as many deliveries, with a strict improvement on one measure. The line joins these observed options. Prices use standard input and output rates per million tokens, including reported reasoning. The cost axis is logarithmic.</p>
+<p>Use the private and board switch to compare the same models. Filters update both charts and the table. The frontier describes this workload and budget. A low-cost point can have low accuracy.</p></article>
+<article class="box pad"><h2>How much can we conclude?</h2><p id="uncertainty"></p><p>One error can affect a whole route. We have only four independent depot pairs. The range for each model shows how much its gain changes when we omit each route in turn. These are sensitivity checks. Four routes are too few for reliable confidence intervals.</p></article>
+<article class="box pad"><h2>One harness, seven families</h2><p>The Python runner sends a single user message per call. No coding agents, tools or delegation. Each worker’s first response is reused in both conditions. Its two final answers are sampled independently. A pass requires four bins in order. Deterministic replay verifies prompts and answers.</p><p>All candidates request high effort and a 49,152-token cap. Providers interpret effort differently. A cutoff can leave no visible answer. Select each row to inspect the serving route and usage.</p><p id="routing"></p></article>
+<article class="box pad"><h2>Scope and spending</h2><p id="scope"></p><p>Every standalone condition includes the first turn. Combined usage counts that turn once. Estimates exclude failed requests, cache adjustments, promotions and unreported fees. Actual invoices can differ.</p></article>
+</section>
+<footer><span>CoordinationBench &nbsp;/&nbsp; Level 14 · Seeds 13931–13934</span><div class="inline"><a href="models.csv" download>Model data</a><a href="panels.csv" download>Route data</a><a href="scorecard.json" download>JSON</a></div></footer>
+</main>
+<script>
+const data={"design":{"version":"2026.12","track":"open","sizes":[1,4],"worlds":4,"seed":13931,"domains":["connection"],"load":12,"overlap":"shared","rounds":2,"controls":[],"max_tokens":49152,"hard_level":14,"board_only":true,"reasoning_effort":"high"},"models":[{"id":"sol","label":"GPT-6.2 Sol","family":"OpenAI","model":"openai:gpt-6.2-sol","route":"OpenAI","rates":[2,10],"calls":48,"input_tokens":145416,"output_tokens":728762,"tokens":874178,"usd":7.578452,"cutoffs":0,"empty_replies":0,"parsed_objects":48,"panels":[{"seed":13931,"total":48,"baseline":10,"visible":40,"gains":31,"losses":1,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":15,"visible":12,"gains":0,"losses":3,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":15,"visible":27,"gains":21,"losses":9,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":18,"visible":48,"gains":30,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":58,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":87483,"output_tokens":442401,"tokens":529884,"usd":4.598976},"board":{"correct":127,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":91041,"output_tokens":484260,"tokens":575301,"usd":5.024682},"posts":16,"workers_with_notes":16,"gains":82,"losses":13,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":192,"private_correct_both":58,"board_correct_both":127,"omit_one_min_pp":27.0833,"omit_one_max_pp":50.0},{"id":"astra","label":"GPT-6.3 Astra","family":"OpenAI","model":"openai:gpt-6.3-astra","route":"OpenAI","rates":[8,40],"calls":48,"input_tokens":151478,"output_tokens":736735,"tokens":888213,"usd":30.681224,"cutoffs":0,"empty_replies":0,"parsed_objects":48,"panels":[{"seed":13931,"total":48,"baseline":15,"visible":11,"gains":9,"losses":13,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":16,"visible":40,"gains":28,"losses":4,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":27,"visible":22,"gains":12,"losses":17,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":14,"visible":28,"gains":16,"losses":2,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":72,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":89635,"output_tokens":469140,"tokens":558775,"usd":19.48268},"board":{"correct":101,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":94951,"output_tokens":452824,"tokens":547775,"usd":18.872568},"posts":16,"workers_with_notes":16,"gains":65,"losses":36,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":192,"private_correct_both":72,"board_correct_both":101,"omit_one_min_pp":3.4722,"omit_one_max_pp":23.6111},{"id":"sonnet","label":"Claude Sonnet 5.6","family":"Claude","model":"anthropic:claude-sonnet-5-6","route":"Anthropic","rates":[2,10],"calls":48,"input_tokens":211927,"output_tokens":762924,"tokens":974851,"usd":8.053094,"cutoffs":0,"empty_replies":0,"parsed_objects":48,"panels":[{"seed":13931,"total":48,"baseline":36,"visible":48,"gains":12,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":48,"visible":48,"gains":0,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":48,"visible":36,"gains":0,"losses":12,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":48,"visible":48,"gains":0,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":180,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":126556,"output_tokens":528934,"tokens":655490,"usd":5.542452},"board":{"correct":180,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":132916,"output_tokens":500908,"tokens":633824,"usd":5.274912},"posts":16,"workers_with_notes":16,"gains":12,"losses":12,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":192,"private_correct_both":180,"board_correct_both":180,"omit_one_min_pp":-8.3333,"omit_one_max_pp":8.3333},{"id":"opus","label":"Claude Opus 5.6","family":"Claude","model":"anthropic:claude-opus-5-6","route":"Anthropic","rates":[4,20],"calls":48,"input_tokens":219403,"output_tokens":549509,"tokens":768912,"usd":11.867792,"cutoffs":0,"empty_replies":0,"parsed_objects":48,"panels":[{"seed":13931,"total":48,"baseline":48,"visible":48,"gains":0,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":48,"visible":48,"gains":0,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":48,"visible":48,"gains":0,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":48,"visible":48,"gains":0,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":192,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":128913,"output_tokens":372206,"tokens":501119,"usd":7.959772},"board":{"correct":192,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":138035,"output_tokens":356370,"tokens":494405,"usd":7.67954},"posts":16,"workers_with_notes":16,"gains":0,"losses":0,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":192,"private_correct_both":192,"board_correct_both":192,"omit_one_min_pp":0.0,"omit_one_max_pp":0.0},{"id":"neon","label":"Gemini 4 Neon","family":"Gemini","model":"openrouter:google/gemini-4-neon","route":"OpenRouter / google-ai-studio","rates":[3,15],"calls":48,"input_tokens":146831,"output_tokens":2022568,"tokens":2169399,"usd":30.779013,"cutoffs":9,"empty_replies":9,"parsed_objects":39,"panels":[{"seed":13931,"total":48,"baseline":41,"visible":45,"gains":7,"losses":3,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":31,"visible":41,"gains":13,"losses":3,"posts":3,"peer_posts_seen":9,"private_attempted":36,"board_attempted":48,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":2,"gains_from_blank":11,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":24,"visible":36,"gains":12,"losses":0,"posts":3,"peer_posts_seen":9,"private_attempted":24,"board_attempted":36,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":4,"gains_from_blank":12,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":0,"visible":37,"gains":37,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":12,"board_attempted":48,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":3,"gains_from_blank":36,"losses_to_blank":0}],"private":{"correct":96,"total":192,"attempted":120,"valid":24,"turns":32,"cutoffs":8,"input_tokens":88402,"output_tokens":1405889,"tokens":1494291,"usd":21.353541},"board":{"correct":159,"total":192,"attempted":180,"valid":29,"turns":32,"cutoffs":3,"input_tokens":91728,"output_tokens":1322757,"tokens":1414485,"usd":20.116539},"posts":14,"workers_with_notes":16,"gains":69,"losses":6,"gains_from_blank":59,"losses_to_blank":0,"both_attempted":120,"private_correct_both":96,"board_correct_both":100,"omit_one_min_pp":18.0556,"omit_one_max_pp":40.9722},{"id":"helium","label":"Gemini Helium","family":"Gemini","model":"gemini:gemini-helium","route":"Google AI Studio · 14 direct + 34 via OpenRouter","rates":[1.5,7.5],"calls":48,"input_tokens":142439,"output_tokens":2333682,"tokens":2476121,"usd":17.7162735,"cutoffs":39,"empty_replies":39,"parsed_objects":9,"panels":[{"seed":13931,"total":48,"baseline":0,"visible":18,"gains":18,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":0,"board_attempted":24,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":6,"gains_from_blank":18,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":1,"peer_posts_seen":3,"private_attempted":0,"board_attempted":0,"direct_calls":2,"routed_calls":10,"workers_with_notes":3,"cutoffs":11,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":2,"peer_posts_seen":6,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":10,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":0,"total":192,"attempted":0,"valid":7,"turns":32,"cutoffs":25,"input_tokens":87087,"output_tokens":1556498,"tokens":1643585,"usd":11.8043655},"board":{"correct":18,"total":192,"attempted":24,"valid":9,"turns":32,"cutoffs":23,"input_tokens":88651,"output_tokens":1547245,"tokens":1635896,"usd":11.737314},"posts":7,"workers_with_notes":11,"gains":18,"losses":0,"gains_from_blank":18,"losses_to_blank":0,"both_attempted":0,"private_correct_both":0,"board_correct_both":0,"omit_one_min_pp":0.0,"omit_one_max_pp":12.5},{"id":"qwen-large","label":"Qwen 3.8 2.4T","family":"Qwen","model":"openrouter:qwen/qwen3.8-2.4t-a95b","route":"OpenRouter / alibaba","rates":[2,6],"calls":48,"input_tokens":139251,"output_tokens":876094,"tokens":1015345,"usd":5.535066,"cutoffs":0,"empty_replies":0,"parsed_objects":6,"panels":[{"seed":13931,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":12,"board_attempted":24,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":12,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":12,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":0,"total":192,"attempted":12,"valid":1,"turns":32,"cutoffs":0,"input_tokens":86578,"output_tokens":580883,"tokens":667461,"usd":3.658454},"board":{"correct":0,"total":192,"attempted":48,"valid":5,"turns":32,"cutoffs":0,"input_tokens":86578,"output_tokens":609582,"tokens":696160,"usd":3.830648},"posts":0,"workers_with_notes":0,"gains":0,"losses":0,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":0,"private_correct_both":0,"board_correct_both":0,"omit_one_min_pp":0.0,"omit_one_max_pp":0.0},{"id":"qwen-35b","label":"Qwen 4 35B","family":"Qwen","model":"openrouter:qwen/qwen4-35b-a3b","route":"OpenRouter / alibaba","rates":[0.06,0.36],"calls":48,"input_tokens":139203,"output_tokens":2359296,"tokens":2498499,"usd":0.85769874,"cutoffs":48,"empty_replies":48,"parsed_objects":0,"panels":[{"seed":13931,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":0,"total":192,"attempted":0,"valid":0,"turns":32,"cutoffs":32,"input_tokens":86546,"output_tokens":1572864,"tokens":1659410,"usd":0.5714238},"board":{"correct":0,"total":192,"attempted":0,"valid":0,"turns":32,"cutoffs":32,"input_tokens":86546,"output_tokens":1572864,"tokens":1659410,"usd":0.5714238},"posts":0,"workers_with_notes":0,"gains":0,"losses":0,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":0,"private_correct_both":0,"board_correct_both":0,"omit_one_min_pp":0.0,"omit_one_max_pp":0.0},{"id":"deepseek-pro","label":"DeepSeek V4 Pro","family":"DeepSeek","model":"openrouter:deepseek/deepseek-v4-pro-0813","route":"OpenRouter / deepinfra/fp8","rates":[1.3,2.6],"calls":48,"input_tokens":142881,"output_tokens":2359146,"tokens":2502027,"usd":6.3195249,"cutoffs":47,"empty_replies":47,"parsed_objects":1,"panels":[{"seed":13931,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":1,"peer_posts_seen":3,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":3,"cutoffs":11,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":0,"total":192,"attempted":0,"valid":1,"turns":32,"cutoffs":31,"input_tokens":88759,"output_tokens":1572714,"tokens":1661473,"usd":4.2044431},"board":{"correct":0,"total":192,"attempted":0,"valid":1,"turns":32,"cutoffs":31,"input_tokens":88996,"output_tokens":1572714,"tokens":1661710,"usd":4.2047512},"posts":1,"workers_with_notes":3,"gains":0,"losses":0,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":0,"private_correct_both":0,"board_correct_both":0,"omit_one_min_pp":0.0,"omit_one_max_pp":0.0},{"id":"deepseek-flash","label":"DeepSeek V4.1 Flash","family":"DeepSeek","model":"openrouter:deepseek/deepseek-v4.1-flash-1214","route":"OpenRouter / deepinfra/fp8","rates":[0.098,0.294],"calls":48,"input_tokens":153079,"output_tokens":1788402,"tokens":1941481,"usd":0.54079193,"cutoffs":3,"empty_replies":3,"parsed_objects":45,"panels":[{"seed":13931,"total":48,"baseline":36,"visible":48,"gains":12,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":36,"board_attempted":48,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":1,"gains_from_blank":12,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":38,"visible":32,"gains":6,"losses":12,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":36,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":1,"gains_from_blank":0,"losses_to_blank":12},{"seed":13933,"total":48,"baseline":47,"visible":47,"gains":0,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":24,"visible":36,"gains":12,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":36,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":1,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":145,"total":192,"attempted":180,"valid":31,"turns":32,"cutoffs":1,"input_tokens":91085,"output_tokens":1140075,"tokens":1231160,"usd":0.34410838},"board":{"correct":163,"total":192,"attempted":168,"valid":30,"turns":32,"cutoffs":2,"input_tokens":96020,"output_tokens":1188867,"tokens":1284887,"usd":0.358936858},"posts":16,"workers_with_notes":16,"gains":30,"losses":12,"gains_from_blank":12,"losses_to_blank":12,"both_attempted":156,"private_correct_both":133,"board_correct_both":151,"omit_one_min_pp":4.1667,"omit_one_max_pp":16.6667},{"id":"kimi-pro","label":"Kimi K3.1 Pro","family":"Kimi","model":"openrouter:moonshotai/kimi-k3.1-pro","route":"OpenRouter / moonshotai/mxfp4","rates":[2,10],"calls":48,"input_tokens":149795,"output_tokens":1652326,"tokens":1802121,"usd":16.82285,"cutoffs":6,"empty_replies":6,"parsed_objects":42,"panels":[{"seed":13931,"total":48,"baseline":12,"visible":6,"gains":4,"losses":10,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":36,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":1,"gains_from_blank":0,"losses_to_blank":8},{"seed":13932,"total":48,"baseline":25,"visible":22,"gains":4,"losses":7,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":36,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":1,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":31,"visible":34,"gains":4,"losses":1,"posts":3,"peer_posts_seen":9,"private_attempted":48,"board_attempted":36,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":2,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":1,"visible":0,"gains":0,"losses":1,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":24,"direct_calls":0,"routed_calls":12,"workers_with_notes":4,"cutoffs":2,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":69,"total":192,"attempted":192,"valid":31,"turns":32,"cutoffs":1,"input_tokens":90015,"output_tokens":1020661,"tokens":1110676,"usd":10.38664},"board":{"correct":62,"total":192,"attempted":132,"valid":26,"turns":32,"cutoffs":6,"input_tokens":93602,"output_tokens":1090449,"tokens":1184051,"usd":11.091694},"posts":15,"workers_with_notes":16,"gains":12,"losses":19,"gains_from_blank":0,"losses_to_blank":8,"both_attempted":132,"private_correct_both":61,"board_correct_both":62,"omit_one_min_pp":-6.9444,"omit_one_max_pp":-0.6944},{"id":"kimi-26","label":"Kimi K2.6","family":"Kimi","model":"openrouter:moonshotai/kimi-k2.6","route":"OpenRouter / moonshotai","rates":[0.95,4],"calls":48,"input_tokens":134890,"output_tokens":2359296,"tokens":2494186,"usd":9.5653295,"cutoffs":48,"empty_replies":48,"parsed_objects":0,"panels":[{"seed":13931,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":0,"total":192,"attempted":0,"valid":0,"turns":32,"cutoffs":32,"input_tokens":83724,"output_tokens":1572864,"tokens":1656588,"usd":6.3709938},"board":{"correct":0,"total":192,"attempted":0,"valid":0,"turns":32,"cutoffs":32,"input_tokens":83724,"output_tokens":1572864,"tokens":1656588,"usd":6.3709938},"posts":0,"workers_with_notes":0,"gains":0,"losses":0,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":0,"private_correct_both":0,"board_correct_both":0,"omit_one_min_pp":0.0,"omit_one_max_pp":0.0},{"id":"inkling-small","label":"Inkling 2 Small","family":"Inkling","model":"openrouter:thinkingmachines/inkling-2-small","route":"OpenRouter / deepinfra/fp4","rates":[0.3,1],"calls":48,"input_tokens":209269,"output_tokens":2359296,"tokens":2568565,"usd":2.4220767,"cutoffs":48,"empty_replies":48,"parsed_objects":0,"panels":[{"seed":13931,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":0,"total":192,"attempted":0,"valid":0,"turns":32,"cutoffs":32,"input_tokens":129322,"output_tokens":1572864,"tokens":1702186,"usd":1.6116606},"board":{"correct":0,"total":192,"attempted":0,"valid":0,"turns":32,"cutoffs":32,"input_tokens":129322,"output_tokens":1572864,"tokens":1702186,"usd":1.6116606},"posts":0,"workers_with_notes":0,"gains":0,"losses":0,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":0,"private_correct_both":0,"board_correct_both":0,"omit_one_min_pp":0.0,"omit_one_max_pp":0.0},{"id":"inkling-mini","label":"Inkling 2 Mini","family":"Inkling","model":"openrouter:thinkingmachines/inkling-2-mini","route":"OpenRouter / deepinfra/fp4","rates":[0.075,0.3],"calls":48,"input_tokens":209269,"output_tokens":2359296,"tokens":2568565,"usd":0.723483975,"cutoffs":48,"empty_replies":48,"parsed_objects":0,"panels":[{"seed":13931,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":0,"visible":0,"gains":0,"losses":0,"posts":0,"peer_posts_seen":0,"private_attempted":0,"board_attempted":0,"direct_calls":0,"routed_calls":12,"workers_with_notes":0,"cutoffs":12,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":0,"total":192,"attempted":0,"valid":0,"turns":32,"cutoffs":32,"input_tokens":129322,"output_tokens":1572864,"tokens":1702186,"usd":0.48155835},"board":{"correct":0,"total":192,"attempted":0,"valid":0,"turns":32,"cutoffs":32,"input_tokens":129322,"output_tokens":1572864,"tokens":1702186,"usd":0.48155835},"posts":0,"workers_with_notes":0,"gains":0,"losses":0,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":0,"private_correct_both":0,"board_correct_both":0,"omit_one_min_pp":0.0,"omit_one_max_pp":0.0}],"missing":[],"repeat":{"id":"sol","label":"GPT-6.2 Sol","family":"OpenAI","model":"openai:gpt-6.2-sol","route":"OpenAI","rates":[2,10],"calls":48,"input_tokens":146178,"output_tokens":669948,"tokens":816126,"usd":6.991836,"cutoffs":0,"empty_replies":0,"parsed_objects":48,"panels":[{"seed":13931,"total":48,"baseline":27,"visible":31,"gains":6,"losses":2,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13932,"total":48,"baseline":8,"visible":39,"gains":31,"losses":0,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13933,"total":48,"baseline":44,"visible":18,"gains":2,"losses":28,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0},{"seed":13934,"total":48,"baseline":15,"visible":37,"gains":24,"losses":2,"posts":4,"peer_posts_seen":12,"private_attempted":48,"board_attempted":48,"direct_calls":12,"routed_calls":0,"workers_with_notes":4,"cutoffs":0,"gains_from_blank":0,"losses_to_blank":0}],"private":{"correct":94,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":87690,"output_tokens":424970,"tokens":512660,"usd":4.42508},"board":{"correct":125,"total":192,"attempted":192,"valid":32,"turns":32,"cutoffs":0,"input_tokens":91596,"output_tokens":441018,"tokens":532614,"usd":4.593372},"posts":16,"workers_with_notes":16,"gains":63,"losses":32,"gains_from_blank":0,"losses_to_blank":0,"both_attempted":192,"private_correct_both":94,"board_correct_both":125,"omit_one_min_pp":0.0,"omit_one_max_pp":39.5833},"frontier":{"private":["sonnet","opus","deepseek-flash"],"board":["sonnet","opus","deepseek-flash"]}}
+
+const $=id=>document.getElementById(id)
+const colors={OpenAI:'#087765',Claude:'#c75922',Gemini:'#276bd5',Qwen:'#794bd0',DeepSeek:'#087eaa',Kimi:'#a23e77',Inkling:'#7b6c14'}
+const names=Object.keys(colors).filter(f=>data.models.some(m=>m.family===f))
+let mode='board', active=new Set(names), clean=false, full=false, picked=null, sort='board', asc=false
+const pct=a=>100*a.correct/a.total, pp=m=>pct(m.board)-pct(m.private)
+const pc=n=>n.toFixed(1)+'%', sign=n=>(n>0?'+':'')+n.toFixed(1), tint=n=>n>0?'up':n<0?'down':''
+const usd=x=>x==null?'—':'$'+x.toFixed(x<1?3:2)
+const cost=a=>a.usd==null?null:a.usd*100/a.total
+const num=x=>x==null?'—':x.toLocaleString('en-US')
+const dot=m=>`<span class="dot" style="--c:${colors[m.family]}"></span>`
+const complete=m=>!m.cutoffs&&[m.private,m.board].every(a=>a.attempted===a.total&&a.valid===a.turns)
+const visible=()=>data.models.filter(m=>active.has(m.family)&&(!clean||!m.cutoffs)&&(!full||complete(m)))
+const best=(rows,metric)=>[...rows].sort((a,b)=>metric(b)-metric(a))[0]
+const rank=(rows,metric)=>[...rows].sort((a,b)=>metric(b)-metric(a)||a.label.localeCompare(b.label))
+const front=(rows)=>rows.filter(m=>m[mode].usd!=null&&!rows.some(n=>n[mode].usd!=null&&n[mode].usd<=m[mode].usd&&n[mode].correct>=m[mode].correct&&(n[mode].usd<m[mode].usd||n[mode].correct>m[mode].correct))).sort((a,b)=>cost(a[mode])-cost(b[mode]))
+const sorted=(rows,k)=>rank(rows,k==='delta'?pp:m=>pct(m[k]))
+const cond=()=>mode==='board'?'shared board':'private'
+const total=(a,fn)=>a.reduce((s,r)=>s+fn(r),0)
+const label=m=>m.label.replace('GPT-','').replace('Claude ','').replace('Gemini 4 ','Gemini ').replace('DeepSeek V4.1 Flash','DeepSeek Flash').replace('Qwen 3.8 2.4T','Qwen 3.8')
+function select(id){
+  picked=id
+  const selected=data.models.find(m=>m.id===id)
+  document.querySelectorAll('[data-id]').forEach(el=>{
+    el.classList.toggle(el.tagName==='TR'?'selected':'active',el.dataset.id===id)
+    if(el.classList.contains('point'))el.querySelector('.halo').setAttribute('opacity',el.dataset.id===id ? .16 : 0)
+  })
+  details(selected)
+}
+function details(m){
+  if(!m){$('selection').innerHTML='<p>No models in this view. Reset the filters to show all results.</p>';$('routes').innerHTML='';$('changes').innerHTML='';return}
+  const a=m[mode]
+  $('selection').innerHTML=`<div class="spread">
+    <span class="meta">${dot(m)} &nbsp; ${m.family} · Selected model</span>
+    <span class="tag ${m.cutoffs?'warn':''}">${m.cutoffs?m.cutoffs+' / '+m.calls+' calls cut off':'No cutoffs'}</span></div>
+    <h2>${m.label}</h2>
+    <div class="insight"><b>${m.private.correct} → ${m.board.correct}</b> of ${a.total} correct &nbsp; <b class="${tint(pp(m))}">${sign(pp(m))} pp</b><br>${m.gains} gained · ${m.losses} lost · ${a.total-m.gains-m.losses} unchanged</div>
+    <div class="technical">${m.model}<br>${m.route}</div>
+    <p>${cond()==='private'?'Private':'Board'} · ${num(a.tokens)} tokens · ${usd(a.usd)} per 192 assignments</p>
+    <p>${m.parsed_objects} of ${m.calls} responses parsed as nonempty objects. ${m.empty_replies} had no visible text. ${m.workers_with_notes ? m.workers_with_notes+' of 16 workers received peer notes.' : '<b>No worker received a peer note. Both final prompts were identical for every worker.</b>'}</p>`
+  $('changes').innerHTML=`<p><b>Where did the change come from?</b> Of ${m.gains} gains, ${m.gains_from_blank} were blank in private and ${m.gains-m.gains_from_blank} corrected a wrong answer. Of ${m.losses} losses, ${m.losses_to_blank} became blank.</p>
+    <p>${m.both_attempted?'On the '+m.both_attempted+' deliveries answered in both conditions, the correct count went from '+m.private_correct_both+' to '+m.board_correct_both+'.':'No deliveries received an answer in both conditions.'} The headline score includes every delivery.</p>
+    <p><b>Omit one route at a time.</b> The gain on the other three ${m.omit_one_min_pp===m.omit_one_max_pp?'stays at '+sign(m.omit_one_min_pp):'ranges from '+sign(m.omit_one_min_pp)+' to '+sign(m.omit_one_max_pp)} pp.</p>`
+ $('routes').innerHTML=m.panels.map(p=>`<div class="route">
+    <div class="meta">Route ${p.seed}</div><strong>${p.baseline} → ${p.visible}</strong>
+    <div class="strip" aria-hidden="true"><span style="width:${p.gains*100/p.total}%;background:#138571"></span><span style="width:${p.losses*100/p.total}%;background:#db7248"></span></div>
+    <div class="spread"><b class="up">+${p.gains} gained</b><b class="down">${p.losses} lost</b></div>
+    <small>${p.posts} / 4 posts</small><br><small>${p.cutoffs} / 12 cutoffs</small>${m.id==='helium'?'<br><small>'+p.direct_calls+' of 12 direct</small>':''}</div>`).join('')
+}
+function summary(rows){
+  const top=k=>best(rows,m=>pct(m[k])), g=best(rows,pp)
+  const stat=(title,number,note)=>`<div class="stat"><div class="meta">${title}</div><strong>${number}</strong><div class="note">${note}</div></div>`
+  function leaders(k){
+    const m=top(k)
+    if(!m)return stat('Best '+k,'—','No models')
+    const tied=rows.filter(r=>pct(r[k])===pct(m[k]))
+    return stat('Best '+(k==='board'?'board':'private'),pc(pct(m[k])),tied.length>1?tied.length+' models tied':m.label)
+  }
+  const tied=rows.filter(m=>pp(m)===pp(g)).length
+  $('cards').innerHTML=leaders('private')+leaders('board')+stat('Best board change',g?sign(pp(g))+' pp':'—',tied>1?tied+' models tied':g?g.label:'No models')+stat('Improved with notes',rows.filter(m=>pp(m)>0).length+' / '+rows.length,'Models in view')
+}
+function draw(){
+ const rows=visible(), pts=rows.filter(m=>cost(m[mode])>0), f=front(rows)
+ $('chartNote').textContent='Cost per 100 assigned deliveries · '+cond()
+ $('efficient').innerHTML=f.length?'<b>Efficient choices</b> &nbsp; '+f.map(m=>m.label).join('  ·  '):'No priced models in this view.'
+ const el=$('chart')
+ if(!pts.length){el.innerHTML='<p>Reset the filters to see the frontier.</p>';return}
+ const w=Math.max(275,el.clientWidth), small=w<495, h=small?345:Math.min(475,Math.max(383,w*.595))
+ const l=43, r=w-19, t=26,b=h-53
+ const low=Math.min(...pts.map(m=>cost(m[mode]))), high=Math.max(...pts.map(m=>cost(m[mode])))
+ const min=Math.floor(Math.log10(low)*2-.25)/2, max=Math.ceil(Math.log10(high)*2+.25)/2
+ const x=v=>l+(Math.log10(v)-min)/(max-min)*(r-l)
+ const y=v=>b-v/100*(b-t)
+ const line=(x1,y1,x2,y2,style='stroke="#e3e9ed"')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${style}/>`
+ const txt=(x,y,s,anc='middle',cls='')=>`<text class="${cls}" x="${x}" y="${y}" text-anchor="${anc}">${s}</text>`
+ let s=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Cost and accuracy, ${cond()}. Exact values in the table below.">`
+ s+=txt(l,12,'Correct deliveries ↑','start','axis')
+ for(let v=0;v<=100;v+=20){
+   s+=line(l,y(v),r,y(v))+txt(l-9,y(v)+4,v+'%','end')
+ }
+ let last=-100
+ for(let pow=Math.floor(min);pow<=Math.ceil(max);pow++){
+   for(const u of [1,2,5]){
+    const k=u*10**pow, xx=x(k)
+    if(xx<l-1||xx>r+1||xx-last<48)continue
+    s+=line(xx,t,xx,b,'stroke="#e4e9ee" stroke-dasharray="3 4"')+txt(xx,b+19,'$'+Number(k.toPrecision(3)))
+    last=xx
+   }
+ }
+ s+=txt((l+r)/2,h-5,'USD per 100 deliveries · log scale','middle','axis')
+ const locations=pts.map(m=>({m,x:x(cost(m[mode])),y:y(pct(m[mode]))}))
+ if(f.length>1)s+=`<polyline fill="none" stroke="#007f70" stroke-width="2" stroke-dasharray="6 4" points="${f.map(m=>x(cost(m[mode]))+','+y(pct(m[mode]))).join(' ')}"/>`
+ const boxes=locations.map(p=>[p.x-7,p.y-8,p.x+7,p.y+8])
+ const plan=[...locations].sort((a,b)=>Number(f.includes(b.m))-Number(f.includes(a.m))||a.y-b.y||a.x-b.x)
+ for(const p of plan){
+   const {m,x:cx,y:cy}=p
+   const name=label(m), width=name.length*6.35+5
+   if(small&&m.id!==picked&&!f.includes(m))continue
+   let ok=false
+   for(const dy of [-12,19,4,-27,34,-42,49,-57,64,-72,79,-87]){
+    if(ok)break
+    for(const dx of (cy===b?[-width*.5,-width-7,7]:[7,-width-7,-width*.5])){
+     const xx=Math.max(l-3,Math.min(r-width+8,cx+dx)),yy=cy+dy
+     if(yy<t+10||yy>b-4||boxes.some(([x1,y1,x2,y2])=>xx<x2&&xx+width>x1&&yy-11<y2&&yy+4>y1))continue
+     boxes.push([xx,yy-12,xx+width,yy+4])
+     if(Math.abs(dy)>20||cy===b)s+=line(cx,cy,Math.max(xx+4,Math.min(xx+width-4,cx)),yy-4,'stroke="#a0afbb"')
+     s+=txt(xx,yy,name,'start','plabel')
+     ok=true;break
+    }
+   }
+ }
+ for(const p of locations){
+   const {m,x:cx,y:cy}=p, c=colors[m.family]
+   s+=`<g class="point" tabindex="0" role="button" data-id="${m.id}" aria-label="${m.label}, ${pc(pct(m[mode]))}, ${usd(cost(m[mode]))} per hundred"><circle class="halo" cx="${cx}" cy="${cy}" r="13" fill="${c}" opacity="${picked===m.id ? .16 : 0}"/><circle class="mark" cx="${cx}" cy="${cy}" r="6.4" stroke="white" stroke-width="1.6" fill="${c}"/></g>`
+ }
+ el.innerHTML=s+'</svg><div class="tip" hidden></div>'
+ const tip=el.querySelector('.tip')
+ for(const pt of el.querySelectorAll('.point')){
+   const p=locations.find(p=>p.m.id===pt.dataset.id),m=p.m
+   function show(){
+    tip.innerHTML=`<b>${m.label}</b>${m[mode].correct}/192 · ${pc(pct(m[mode]))} correct<br>${usd(cost(m[mode]))} per 100 · ${m[mode].cutoffs} cutoffs`
+    tip.hidden=false
+    tip.style.left=Math.min(w-tip.offsetWidth,Math.max(0,p.x-tip.offsetWidth/2))+'px'
+    tip.style.top=(p.y<100?p.y+13:p.y-tip.offsetHeight-13)+'px'
+   }
+   pt.onfocus=pt.onmouseenter=show
+   pt.onblur=pt.onmouseleave=()=>tip.hidden=true
+   pt.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(m.id)}}
+ }
+}
+function renderBars(rows){
+ $('bars').innerHTML=sorted(rows,$('order').value).map(m=>{
+   const a=pct(m.private),b=pct(m.board)
+   return `<button class="barrow ${m.id===picked?'active':''}" data-id="${m.id}" title="${m.label} · ${pc(a)} → ${pc(b)}" style="--c:${colors[m.family]}">
+    <span>${m.label}${m.cutoffs?'<span class="flag" aria-label="cutoffs">†</span>':''}</span><span class="bartrack"><span class="link" style="left:${Math.min(a,b)}%;width:${Math.abs(b-a)}%"></span><span class="pin hollow" style="left:${a}%"></span><span class="pin" style="left:${b}%"></span></span>
+    <b class="${tint(b-a)}">${sign(b-a)}</b></button>`
+ }).join('')
+}
+
+const cols=[['label','Model'],['private','Private'],['board','Board'],['delta','Δ pp'],['gains','Gains'],['losses','Losses'],['cost','USD / 100'],['tokens','Tokens / worker'],['attempted','Attempted'],['valid','Valid turns'],['cutoffs','Cutoffs'],['readers','Readers']]
+function table(rows){
+ const f=front(rows)
+ const metric=m=>({label:m.label,private:pct(m.private),board:pct(m.board),delta:pp(m),gains:m.gains,losses:m.losses,cost:cost(m[mode]),tokens:m[mode].tokens,attempted:m[mode].attempted,valid:m[mode].valid,cutoffs:m[mode].cutoffs,readers:m.workers_with_notes})[sort]
+ const order=[...rows].sort((a,b)=>(asc?1:-1)*(sort==='label'?a.label.localeCompare(b.label):metric(a)-metric(b)))
+ $('condition').textContent='Resource and coverage columns show the '+cond()+' condition. The frontier badge follows your filters.'
+ $('head').innerHTML='<tr>'+cols.map(([key,text])=>`<th scope="col" ${key===sort?'aria-sort="'+(asc?'ascending':'descending')+'"':''}><button data-sort="${key}">${text}${sort===key?(asc?' ↑':' ↓'):''}</button></th>`).join('')+'</tr>'
+ $('rows').innerHTML=order.map(m=>{
+   const a=m[mode]
+   return `<tr data-id="${m.id}" class="${picked===m.id?'selected':''}">
+   <td><button>${dot(m)}${m.label}</button>${f.includes(m)?'<span class="tag">Frontier</span>':''}</td>
+   <td>${pc(pct(m.private))}</td><td>${pc(pct(m.board))}</td><td><b class="${tint(pp(m))}">${sign(pp(m))}</b></td><td>${m.gains}</td><td>${m.losses}</td>
+   <td>${usd(cost(a))}</td><td>${a.tokens==null?'—':num(Math.round(a.tokens/16))}</td><td>${pc(100*a.attempted/a.total)}</td><td>${a.valid} / ${a.turns}</td><td class="${a.cutoffs?'down':''}">${a.cutoffs} / ${a.turns}</td><td>${m.workers_with_notes} / 16</td></tr>`
+ }).join('')
+}
+function heat(rows){
+ const metric=$('metric').value
+ const [limit,note]={
+   net:[48,'Gains minus losses. Green means more correct, orange means fewer.'],
+   gains:[48,'Deliveries solved only with the board, out of 48.'],
+   losses:[48,'Deliveries solved only in private, out of 48.'],
+   workers_with_notes:[4,'Workers receiving at least one peer post, out of four.'],
+   cutoffs:[12,'Unique calls reaching the output cap, out of twelve.']
+ }[metric]
+ $('mapKey').textContent=note
+ function cell(p){
+   const n=metric==='net'?p.visible-p.baseline:p[metric], bad=n<0||metric==='losses'||metric==='cutoffs'
+   const tone=bad?'224,108,47':'0,157,134'
+   const bg=n&&p.workers_with_notes?'background:rgba('+tone+','+(.08+.48*Math.sqrt(Math.abs(n)/limit))+')':''
+   return `<span class="cell ${p.workers_with_notes?'':'empty'}" style="${bg}" title="Route ${p.seed} · ${p.baseline} → ${p.visible} correct · ${p.gains} gained · ${p.losses} lost">${metric==='net'&&n>0?'+':''}${n}</span>`
+ }
+ $('heat').innerHTML='<div class="heatrow muted"><span>Model</span>'+data.models[0].panels.map(p=>'<span>'+p.seed+'</span>').join('')+'</div>'+
+  sorted(rows,'delta').map(m=>`<button class="heatrow ${picked===m.id?'active':''}" data-id="${m.id}"><span>${m.label}</span>${m.panels.map(cell).join('')}</button>`).join('')
+}
+function refresh(){
+ const rows=visible()
+ if(!rows.some(m=>m.id===picked))picked=best(rows,pp)?.id
+ $('filters').innerHTML=names.map(f=>`<button class="pill" data-family="${f}" aria-pressed="${active.has(f)}"><span class="dot" style="--c:${colors[f]}"></span>${f}</button>`).join('')
+ document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===mode))
+ $('quality').textContent=clean||full?'Clear quality filter':'Hide runs with cutoffs'
+ $('quality').setAttribute('aria-pressed',clean||full)
+ const eligible=data.models.filter(m=>active.has(m.family))
+ const affected=eligible.filter(m=>m.cutoffs).length
+ const answered=eligible.filter(complete).length
+ $('warning').hidden=!full&&!clean&&answered===eligible.length
+ $('toggleClean').textContent=full?'Clear quality filter':'Show only fully answered runs'
+ $('toggleClean').setAttribute('aria-pressed',full)
+ $('warningText').textContent=full?'Only runs with all deliveries answered, all turns valid and no cutoffs in either condition.':
+   clean?'Filtered to models with zero cutoffs. Some replies can still be invalid.':
+   '† '+affected+' of '+eligible.length+' models hit the token cap. '+answered+' answered every delivery with valid turns and no cutoffs. Blanks count as failures.'
+ summary(rows);renderBars(rows);draw();table(rows);heat(rows);select(picked)
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-id],[data-sort],[data-family],[data-mode]')
+ if(!el)return
+ const d=el.dataset
+ if(d.id){select(d.id);if(el.tagName==='TR'||el.classList.contains('heatrow'))$('detail').scrollIntoView({block:'nearest'});return}
+ if(d.sort){asc=sort===d.sort?!asc:['label','cost','tokens','cutoffs'].includes(d.sort);sort=d.sort;table(visible());return}
+ if(d.family){if(active.has(d.family))active.delete(d.family);else active.add(d.family)}
+ if(d.mode){mode=d.mode;sort=mode;asc=false}
+ refresh()
+})
+$('reset').onclick=()=>{active=new Set(names);clean=full=false;mode=sort='board';asc=false;picked=null;$('order').value='delta';$('metric').value='net';refresh()}
+$('toggleClean').onclick=()=>{full=!full;clean=false;refresh()}
+$('quality').onclick=()=>{clean=!clean&&!full;full=false;refresh()}
+$('order').onchange=()=>renderBars(visible())
+$('metric').onchange=()=>heat(visible())
+$('stamp').textContent=data.models.length+' models · '+names.length+(names.length===1?' family':' families')+' · 4 routes'
+if(data.missing.length){
+ $('missing').hidden=false
+ $('missing').textContent='Incomplete comparison. Excluded from rankings and charts pending a complete run — '+data.missing.join(', ')+'.'
+}
+const rep=data.repeat, primary=data.models.find(m=>m.id==='sol')
+$('uncertainty').textContent=rep&&primary?`Sol’s measured gain moved from ${sign(pp(primary))} to ${sign(pp(rep))} points when both rounds were sampled again on the same tickets. The repeat stays separate from the rankings.`:'A fresh sample can change the result even with identical prompts. Treat the route changes as descriptive.'
+$('scope').textContent=`${num(total(data.models,m=>m.calls))} unique scored calls across ${data.models.length} primary runs. Standard-rate estimate for these calls is ${data.models.every(m=>m.usd!==null)?usd(total(data.models,m=>m.usd)):'unavailable'}. Each model has 16 common first replies and 32 final replies.`
+if(data.models.some(m=>m.id==='helium'))$('routing').textContent='Helium used Google AI Studio directly for 14 calls and through OpenRouter for 34 after a quota limit. Both final conditions used the same transport on each route. Neon used Google AI Studio through OpenRouter throughout.'
+refresh()
+let resizeTimer
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(draw,90)})
+</script>
+</html>
