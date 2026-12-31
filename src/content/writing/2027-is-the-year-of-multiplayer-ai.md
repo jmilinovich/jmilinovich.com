@@ -60,17 +60,15 @@ But what the bot or the project learns stays there, and the agent that knows my 
 
 Rewind that Figma design review. This time you can't make it, but we've both opted our agents into the project.
 
-Your agent remembers why version two bombed when you tested it a year ago. We asked new users to invite a teammate during signup. The teammate landed in an empty workspace and left. My agent knows version five generates a first draft during signup. They compare notes, put a sixth frame next to the other five and leave a comment.
+Yours remembers that version two bombed when you tested it a year ago. New users invited a teammate, who landed in an empty workspace and left. Mine knows version five generates a first draft during signup. Together they add a sixth frame and leave a comment.
 
 > We should try version two again. The workspace won't be empty anymore.
 
-A wiki could have told us why we killed version two. It wouldn't have noticed that the reason had gone away.
-
-We test version six, and invites work once there's something to show people. Six months later a designer joins to build the mobile flow. She puts the invite right before the first draft appears. Her agent leaves a comment.
+We test it, and invites work once there's something to show people. Six months later a designer joins to build the mobile flow and puts the invite right before the first draft appears. Her agent leaves a comment, with links to both experiments.
 
 > You're sending the invite one screen too early.
 
-It links to both experiments. She didn't know either of them existed, so she couldn't have asked.
+She didn't know either experiment existed, so she couldn't have asked.
 
 ## Two bets for 2027
 
